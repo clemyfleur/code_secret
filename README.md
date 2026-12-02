@@ -1,5 +1,49 @@
 # Code secret en couleurs · v0.2.3
 
+## Vérifications sur GitHub Pages · 2 décembre 2026
+
+Plan consigné avant exécution : ouvrir les bancs publics [du jeu](https://clemyfleur.github.io/code_secret/test/browser.html?verification=20261202-v023) et [de la PWA](https://clemyfleur.github.io/code_secret/test/pwa.html?verification=20261202-v023) dans le navigateur intégré de Codex. Chaque banc ouvre ses propres parties de test ; le banc du jeu utilise l’API de la même interface avec des états connus. Lancer une fois chaque série et relever les rapports, la version affichée, l’URL de l’application et le commit déployé. Attendus : 33 contrôles du jeu réussis et 4 contrôles PWA réussis, aucun échec, jeu v0.2.3 et cache correspondant. Signaler séparément tout contrôle non disponible, l’installation et le mode avion sur appareil réel. Les tags doivent rester inchangés.
+
+Exécution le **2 décembre 2026**, dans le navigateur intégré de Codex, sur GitHub Pages en HTTPS. Le déploiement du commit [`638c0058f89ad74bff5ca2e4c0c8de28e60b7a5a`](https://github.com/clemyfleur/code_secret/actions/runs/46863899551) était terminé avec succès avant ces essais. Ce commit modifie uniquement le README par rapport au commit du jeu `46fc65e` associé à `jalon-2`. Les deux bancs ont été lancés une fois chacun.
+
+### Les 33 contrôles du jeu
+
+**Résultat : 33/33 réussis, 0 échec.** Version affichée : **v0.2.3**. Application indiquée par le rapport : `https://clemyfleur.github.io/code_secret/?autre=conserve&test=1`.
+
+Les contrôles automatisés de la vraie interface et de son API couvrent notamment les neuf scénarios d’indices, les répétitions, les entrées invalides sans consommation, la synchronisation écran/API, les copies indépendantes, le redémarrage, la victoire au dixième essai et la défaite. Les nouveaux contrôles passent aussi : raccourcis sur la case au focus, effacement des quatre positions à 1 440, 390 et 320 px, révélation volontaire après défaite aux quatre formats et historique de dix essais sans débordement à 320 px. Le mode normal n’expose pas l’API.
+
+Fin du rapport observé :
+
+```text
+33 vérifications réussies ; 0 échec.
+Version testée : v0.2.3
+Application : https://clemyfleur.github.io/code_secret/?autre=conserve&test=1
+```
+
+### Les 4 contrôles PWA
+
+**Résultat : 3/4 réussis, 1 échec.** Le banc public ouvre `https://clemyfleur.github.io/code_secret/#installer`. Dans cette session, cette application normale affiche encore **v0.2.0**, alors que le banc du jeu ci-dessus affiche v0.2.3. Le guide indique : « Une mise à jour est prête. Elle sera appliquée après fermeture de toutes les fenêtres du jeu et réouverture. Votre partie en cours reste disponible. »
+
+| Contrôle automatisé | Attendu | Observé | Statut |
+| --- | --- | --- | --- |
+| Guide, QR affiché et URL publique | Guide complet, QR chargé et lien vers le guide public | Contrôle validé | Réussi |
+| Manifeste et icônes | Manifeste accessible, démarrage dans `/code_secret/`, dimensions des icônes correctes | Contrôle validé | Réussi |
+| Jeu normal à 375 px et guide | API absente, un coup donne 1 essai et 1 ligne ; aucun débordement, guides ouverts compris | Contrôle validé sur l’application affichant v0.2.0 | Réussi sur cette version |
+| Service worker, cache et indication hors connexion | Bon périmètre, ressources en cache et mention « hors connexion » | `État hors ligne absent` ; le message visible annonce une mise à jour prête | Échoué |
+
+Rapport observé :
+
+```text
+OK Guide présent, QR affiché, URL publique exacte
+OK Manifeste et icônes servis sous le sous-répertoire courant
+OK Application normale jouable à 375 px, guide sans débordement
+ÉCHEC après 3 réussites : État hors ligne absent
+```
+
+La différence de version et le message sont compatibles avec une ancienne version servie par le service worker et une mise à jour en attente. Cette interprétation n’établit pas un échec du jeu hors connexion : le banc s’arrête sur l’indication attendue à l’écran. Aucun cache ni service worker n’a été supprimé ou forcé à s’activer pendant cet essai. Il reste à fermer les fenêtres du jeu puis rouvrir le site et relancer le banc pour vérifier la PWA v0.2.3. Le décodage QR complémentaire, placé après le quatrième contrôle, n’a pas été atteint. L’installation, le scan physique et la réouverture en mode avion sur téléphone restent à confirmer sur appareil réel.
+
+Cette publication ajoute uniquement ces résultats au README. Aucun changement du jeu ni des tags n’est demandé.
+
 ## Livraison du 2 décembre 2026 · jalon-2
 
 À la demande de l’utilisatrice, les changements du jour sont regroupés en v0.2.3 : effacement explicite d’un choix, révélation volontaire du secret après défaite, raccourcis de couleur sur la case au focus, tests et consignes `AGENTS.md` actualisés. Cette livraison est publiée dans le commit [`46fc65e`](https://github.com/clemyfleur/code_secret/commit/46fc65e9c10158d546f4968b99262607036d8d86), associé au tag [`jalon-2`](https://github.com/clemyfleur/code_secret/releases/tag/jalon-2). L’ancienne cible `9a3f8fb` est conservée sous `jalon-2-avant-20261202` ; `jalon-1` et `jalon-2-avant-pwa` sont inchangés.
