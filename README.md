@@ -4,6 +4,29 @@
 
 Plan avant exécution : conserver les 33 contrôles existants, exiger v0.2.4 dès le premier contrôle et distinguer leurs URL de chargement de celles utilisées auparavant par la v0.2.3. Le banc ajoute un paramètre `verification-version=v0.2.4` aux URL de l’application, en conservant les paramètres de mode test. Versionner aussi son script pour éviter une ancienne copie. Publier ces seuls ajustements du banc et la documentation, puis lancer le banc public. Attendu : 33/33 contrôles réussis, 0 échec, version effectivement affichée v0.2.4. Aucun changement du moteur, de la PWA ou des tags.
 
+### Résultats des 33 contrôles sur GitHub Pages
+
+Exécution le **2 décembre 2026**, dans le navigateur intégré de Codex, après le [déploiement réussi du commit `9cc22bbb6f48008c417bc7736a1f06821e63de68`](https://github.com/clemyfleur/code_secret/actions/runs/46866192245). Le [banc public ciblant v0.2.4](https://clemyfleur.github.io/code_secret/test/browser.html?verification=20261202-version024-33) a été lancé une fois : **33/33 réussis, 0 échec**, version effectivement affichée et vérifiée **v0.2.4**.
+
+| Comportements vérifiés automatiquement | Attendu | Observé | Statut |
+| --- | --- | --- | --- |
+| Version, API et démarrage | v0.2.4, API 0.2, état initial non démarré, saisie désactivée ; paramètres conservés | Conforme | Réussi |
+| Cas guidé et neuf scénarios d’indices | Totaux exacts, répétitions sans double comptage, exemple indépendant de la partie | Conforme | Réussi |
+| Entrées invalides, copies et synchronisation | Priorités des refus, absence de consommation injustifiée, copies indépendantes et écran cohérent avec l’API | Conforme | Réussi |
+| Sélection et raccourcis | Case au focus seulement, effacement de chaque position à 1 440, 390 et 320 px, aucun essai consommé par l’édition | Conforme | Réussi |
+| Victoire, défaite et redémarrage | Victoire au dixième, refus après fin, révélation au choix après défaite uniquement, remise à zéro complète | Conforme | Réussi |
+| Petit écran et modes d’ouverture | Dix essais consultables à 320 px sans débordement ; API absente en mode normal et avec `test=0` ou `test=true` | Conforme | Réussi |
+
+Fin du rapport observé :
+
+```text
+33 vérifications réussies ; 0 échec.
+Version testée : v0.2.4
+Application : https://clemyfleur.github.io/code_secret/?autre=conserve&test=1&verification-version=v0.2.4
+```
+
+Cette exécution valide les 33 contrôles sur v0.2.4 et complète le rapport précédent qui indiquait encore v0.2.3. Les comptes rendus historiques sont conservés. La largeur mobile est émulée ; aucun nouvel essai sur téléphone physique, installation réelle ou mode avion n’est revendiqué. Les quatre contrôles PWA ne sont pas relancés dans cette intervention ; leur réussite sur v0.2.4 reste documentée plus bas. Cette publication des résultats modifie uniquement le README après l’ajustement du banc décrit ci-dessus. Les quatre tags sont inchangés ; `jalon-2` reste sur `46fc65e` (v0.2.3).
+
 ## Correction du parcours de mise à jour PWA · 2 décembre 2026
 
 Diagnostic : le service worker sert l’accueil depuis son cache et laisse volontairement le successeur en attente. Les fermetures d’onglets accessibles n’ont pas libéré la v0.2.0 dans la session observée ; la présence d’autres clients internes n’est pas établie. Aucun moyen d’activation explicite n’était proposé. Le quatrième contrôle confondait aussi l’annonce de mise à jour et l’absence de préparation hors connexion, et ne vérifiait pas la version cible.
