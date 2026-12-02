@@ -56,8 +56,9 @@ button.addEventListener('click', async () => {
       const prefix = `code-secret:${new URL(registration.scope).pathname}:`;
       const names = (await caches.keys()).filter((name) => name.startsWith(prefix));
       assert(names.length > 0, 'Cache absent');
-      const cache = await caches.open(`${prefix}0.2.0`);
-      for (const file of ['index.html', 'dist/app.js?v=0.2.0', 'src/pwa.js?v=0.2.0', 'src/styles.css?v=0.2.0', 'manifest.webmanifest', 'assets/qr-code-secret.png']) {
+      const version = node('version').textContent.replace(/^v/, '');
+      const cache = await caches.open(`${prefix}${version}`);
+      for (const file of ['index.html', `dist/app.js?v=${version}`, `src/pwa.js?v=${version}`, `src/styles.css?v=${version}`, 'manifest.webmanifest', 'assets/qr-code-secret.png']) {
         const response = await cache.match(new URL(file, registration.scope).href);
         assert(response?.ok, `Ressource absente : ${file}`);
       }

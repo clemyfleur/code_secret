@@ -1,5 +1,5 @@
 export const COLORS = Object.freeze(['rouge', 'bleu', 'vert', 'jaune', 'orange', 'violet']);
-export const APP_VERSION = '0.2.0';
+export const APP_VERSION = '0.2.3';
 const CONFIG = Object.freeze({
   apiVersion: '0.2', rulesVersion: 'code-couleurs-1.0',
   secretLength: 4, maxAttempts: 10, allowDuplicates: true, colors: COLORS,
@@ -55,7 +55,7 @@ const initialState = (status = 'not-started') => ({
 });
 
 // Une instance par page : l'interface et l'API reçoivent exactement les mêmes commandes.
-export function createGame(render = () => {}, random = Math.random) {
+function createController(render, random) {
   let state = initialState();
   let secret = null;
   const getState = () => structuredClone(state);
@@ -63,7 +63,7 @@ export function createGame(render = () => {}, random = Math.random) {
     render(getState(), action);
     return getState();
   };
-  return Object.freeze({
+  const api = Object.freeze({
     version: CONFIG.apiVersion,
     getConfig: () => structuredClone(CONFIG),
     getState,
@@ -97,4 +97,17 @@ export function createGame(render = () => {}, random = Math.random) {
       return publish('guess');
     },
   });
+  // Capacité réservée à l'interface : absente de l'API commune et de ses états.
+  return Object.freeze({
+    api,
+    revealSecret: () => state.status === 'lost' ? [...secret] : null,
+  });
+}
+
+export function createGame(render = () => {}, random = Math.random) {
+  return createController(render, random).api;
+}
+
+export function createGameWithReveal(render = () => {}, random = Math.random) {
+  return createController(render, random);
 }

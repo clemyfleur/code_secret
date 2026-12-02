@@ -5,7 +5,7 @@ import { readFile, writeFile, mkdir } from 'node:fs/promises';
 const root = new URL('../', import.meta.url);
 const engine = await readFile(new URL('src/game.js', root), 'utf8');
 const ui = await readFile(new URL('src/app.js', root), 'utf8');
-const importLine = "import { APP_VERSION, COLORS, createGame } from './game.js';";
+const importLine = "import { APP_VERSION, COLORS, createGame, createGameWithReveal } from './game.js';";
 if (!ui.startsWith(importLine)) throw new Error('Import de l’interface modifié : adapter le script build.');
 const body = engine.replace(/^export (?=const |function )/gm, '') + '\n' + ui.slice(importLine.length);
 const bundle = '// Généré par node scripts/build.js. Modifier src/, puis régénérer.\n'

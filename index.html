@@ -11,9 +11,9 @@
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" type="image/svg+xml" href="./assets/icon.svg">
   <link rel="apple-touch-icon" sizes="180x180" href="./assets/apple-touch-icon.png">
-  <link rel="stylesheet" href="./src/styles.css?v=0.2.0">
-  <script defer src="./dist/app.js?v=0.2.0"></script>
-  <script defer src="./src/pwa.js?v=0.2.0"></script>
+  <link rel="stylesheet" href="./src/styles.css?v=0.2.3">
+  <script defer src="./dist/app.js?v=0.2.3"></script>
+  <script defer src="./src/pwa.js?v=0.2.3"></script>
 </head>
 <body>
   <a class="skip-link" href="#game">Aller au jeu</a>
@@ -34,6 +34,7 @@
           <p><strong>Bien placées</strong> : bonne couleur, bonne position.</p>
           <p><strong>Mal placées</strong> : bonne couleur, autre position.</p>
           <p>Les indices sont des totaux : ils ne désignent aucun pion. Chaque occurrence compte une seule fois.</p>
+          <p>Après une défaite, vous pouvez choisir « Voir le code » ou rejouer sans le révéler. Vos essais et leurs indices restent consultables.</p>
           <details class="guided-example">
             <summary>Cas guidé : compter les répétitions</summary>
             <p>Cet exemple est indépendant de votre partie.</p>
@@ -51,10 +52,21 @@
         <div class="board-heading"><h2 id="game-title">Votre partie</h2><span id="counter" class="counter">0 / 10 essais</span></div>
         <p id="status" class="status" role="status" aria-live="polite" aria-atomic="true">Chargement du jeu…</p>
         <form id="guess-form" novalidate>
-          <fieldset id="code-fields"><legend>Votre proposition</legend><div id="slots" class="slots"></div></fieldset>
+          <fieldset id="code-fields">
+            <legend>Votre proposition</legend>
+            <p id="keyboard-help" class="selection-help keyboard-help">Au clavier : placez le focus sur une case avec Tab, puis tapez <kbd>1</kbd> rouge, <kbd>2</kbd> bleu, <kbd>3</kbd> vert, <kbd>4</kbd> jaune, <kbd>5</kbd> orange ou <kbd>6</kbd> violet. Seule cette case change.</p>
+            <p id="selection-help" class="selection-help">Pour effacer une couleur avant validation, ouvrez sa liste et choisissez « Effacer ce choix ».</p>
+            <div id="slots" class="slots"></div>
+          </fieldset>
           <p id="error" class="error" role="alert" aria-atomic="true"></p>
           <div class="actions"><button id="submit" type="submit" class="primary">Valider le code</button><button id="restart" type="button">Nouvelle partie</button></div>
         </form>
+        <button id="reveal-code" class="reveal-code" type="button" aria-controls="solution" hidden disabled>Voir le code</button>
+        <section id="solution" class="solution" aria-labelledby="solution-title" hidden>
+          <h3 id="solution-title" tabindex="-1">Le code secret</h3>
+          <ol id="solution-code" class="solution-code"></ol>
+          <p class="quiet">La partie est terminée. Vous pouvez consulter vos essais ou lancer une nouvelle partie.</p>
+        </section>
         <section class="history-section" aria-labelledby="history-title">
           <h3 id="history-title">Le fil de vos essais</h3>
           <p id="empty" class="empty">Vos propositions et leurs indices apparaîtront ici.</p>

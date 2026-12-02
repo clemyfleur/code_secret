@@ -1,4 +1,90 @@
-# Code secret en couleurs · v0.2.0
+# Code secret en couleurs · v0.2.3
+
+## Livraison du 2 décembre 2026 · jalon-2
+
+À la demande de l’utilisatrice, les changements du jour sont regroupés en v0.2.3 : effacement explicite d’un choix, révélation volontaire du secret après défaite, raccourcis de couleur sur la case au focus, tests et consignes `AGENTS.md` actualisés. Le commit de cette livraison est destiné à devenir la nouvelle cible de `jalon-2`. Vérifier sa cible effective dans les [tags du dépôt](https://github.com/clemyfleur/code_secret/tags) ; `jalon-1` et `jalon-2-avant-pwa` sont à conserver.
+
+Les mentions « local » et « non publié » dans les comptes rendus ci-dessous décrivent l’état au moment de ces essais, avant cette livraison. Les résultats locaux de v0.2.3 sont 58/58 tests Node, 33/33 contrôles de l’interface/API et 4/4 contrôles PWA. La synchronisation du script généré a été vérifiée de nouveau avant le commit. Ces résultats ne constituent pas une vérification du nouveau déploiement public.
+
+L’essai sur téléphone physique reste à effectuer sur la version publiée : refus d’une proposition de trois couleurs sans changement du compteur ni de l’historique, puis validation de quatre couleurs donnant un essai et une ligne d’historique. Consigner l’appareil, le système, le navigateur, la date, la version et les résultats réellement observés, conformément à `AGENTS.md`.
+
+## Raccourcis de couleur sur la case au focus · 2 décembre 2026
+
+Le retour fourni sur Chromium à 1 440 × 1 000 indique qu’aucun raccourci de couleur utilisable n’a été trouvé. L’interface précédente ne gérait pas de raccourci explicite ; les listes conservaient seulement le comportement natif du navigateur.
+
+Choix : utiliser les chiffres **1 rouge, 2 bleu, 3 vert, 4 jaune, 5 orange, 6 violet**. Aller sur une case avec Tab (liste fermée), puis taper un chiffre : seule la case au focus change, avec sa pastille ; le focus reste sur cette case. Aucun déplacement automatique et aucune validation. Les chiffres du pavé numérique fonctionnent lorsque celui-ci produit un chiffre ; Maj reste autorisé, notamment pour le clavier AZERTY. Ctrl, Alt, Meta et la composition de texte sont ignorés. Les listes natives et l’effacement restent disponibles.
+
+Avant essais : démarrer une partie connue avec un essai déjà validé ; tester les six chiffres dans chacune des quatre cases, vérifier les autres cases, la pastille, le focus, le compteur, l’historique et l’état API. Vérifier qu’un chiffre hors des cases, un raccourci modifié et une saisie après fin de partie ne changent rien. Les touches Tab, flèches et Entrée gardent leur comportement natif. Tester aussi de vraies frappes sur l’interface en 1 440 × 1 000 et contrôler l’aide sur petit écran.
+
+**Exécution locale du 2 décembre 2026, v0.2.3**, Node.js v24.22.3 et navigateur intégré de Codex, à `http://127.0.0.1:4178/code_secret/` :
+
+| Vérification | Obtenu | Statut |
+| --- | --- | --- |
+| Tests Node existants du moteur et de la PWA | 58/58 réussis | Réussi |
+| Vraie interface/API | 33/33 contrôles réussis ; nouveau contrôle avec 24 associations chiffre/case, puis modificateurs, composition, saisie hors case et fin de partie | Réussi |
+| Ciblage du focus et effets de bord | Seule la case au focus et sa pastille changent ; focus conservé, aucune validation ni modification de l’état API, du compteur ou de l’historique | Réussi |
+| Autres touches et états | Ctrl/Alt/Meta et composition ignorés, Maj autorisé ; Tab/flèches/Entrée non interceptés ; aucun effet après victoire ou défaite | Réussi dans le contrôle d’événements |
+| Frappes réelles en 1 440 × 1 000 | Case 3 + 6 → violet ; Tab puis 2 → case 4 bleue ; Maj+Tab puis 5 → case 3 orange, case 4 toujours bleue, cases 1 et 2 vides ; compteur 0/10, historique vide | Réussi |
+| Chiffre avec focus hors d’une case | Focus sur « Nouvelle partie », frappe 1 : aucun choix modifié et aucun essai | Réussi par frappe réelle |
+| Aide au clavier et petit écran | Aide visible et associée aux quatre listes ; page à 320 px sans débordement (largeur utile et totale : 305 px), lecture par défilement vertical | Réussi |
+| PWA | 4/4 contrôles réussis, cache v0.2.3 préparé et ressources servies sous `/code_secret/` | Réussi |
+
+Le contrôle automatisé utilise des événements clavier sur la vraie interface ; l’essai de frappes et Tab/Maj+Tab complète cette vérification. Aucun essai sur clavier physique AZERTY, lecteur d’écran, Firefox ou WebKit n’est revendiqué. Captures locales : `outputs/raccourcis-focus-1440.jpg` et `outputs/raccourcis-aide-320.jpg`. Rapports bruts : `work/raccourcis-browser-20261202.txt` et `work/raccourcis-pwa-20261202.txt`.
+
+Les sources et le script livré sont synchronisés ; version du jeu, du cache et URL des ressources actualisées en v0.2.3. Les modifications sont locales, non publiées sur GitHub/Pages. Les améliorations précédentes (effacement et révélation volontaire après défaite) sont conservées ; aucun tag n’a été modifié.
+
+## Voir le code après une défaite, au choix du joueur · 2 décembre 2026
+
+Les cinq observations fournies signalent qu’aucune solution visible ne peut être identifiée après défaite, tout en précisant qu’une révélation ne fait pas partie des règles communes. L’utilisatrice a finalement demandé une **option volontaire « Voir le code » après la défaite**. Cette personnalisation est supplémentaire aux règles communes ; elle ne change pas le contrat API 0.2.
+
+Après dix essais sans victoire, le joueur peut choisir « Voir le code » ou « Nouvelle partie ». Avant son choix, la zone de solution est cachée et vide : aucune couleur du secret n’est préchargée dans le HTML. Après le clic, le code de cette même partie apparaît dans l’ordre, avec quatre pastilles et les noms des couleurs. Le focus va au titre « Le code secret ». Le compteur et l’historique ne changent pas. Une nouvelle partie vide et masque la solution, sans révéler son nouveau secret. Aucune commande de révélation n’est proposée pendant une partie, avant son démarrage ou après une victoire.
+
+Le contrôleur local de l’interface possède une capacité de lecture du secret qui renvoie une copie uniquement à l’état `lost`. Cette capacité n’est pas exposée dans `window.codeSecretTest` : `getState`, les retours de mutations et les données de rendu du moteur gardent leur forme sans secret/solution, même après le clic. L’interface et l’API continuent à piloter une seule instance de partie.
+
+Vérification prévue avant essais : secret rouge–rouge–bleu–vert, dix propositions de quatre bleus ; vérifier `lost`, dix essais et dix lignes, bouton disponible mais solution vide et cachée. Tester « Nouvelle partie » sans révéler, puis repartir d’une nouvelle défaite connue. Cliquer sur « Voir le code », vérifier les quatre couleurs dans l’ordre et les pastilles, le focus, l’état API et l’historique inchangés. Contrôler avant/après révélation à 1 440 × 1 000, 1 280 × 900, 390 × 844 et 320 × 568, y compris après un appel refusé en fin de partie. Après « Nouvelle partie », aucune ancienne solution ne doit subsister. Les observations Firefox et WebKit fournies ne seront pas présentées comme des essais exécutés ici.
+
+**Exécution locale du 2 décembre 2026, v0.2.2**, Node.js v24.22.3 et navigateur intégré de Codex, sous `http://127.0.0.1:4177/code_secret/` :
+
+| Vérification | Résultat observé | Statut |
+| --- | --- | --- |
+| Tests Node du moteur, des copies, du contrôleur de révélation et de la PWA | 58/58 réussis ; lecture refusée hors défaite, copie du bon secret en fin perdue, absence de capacité de révélation dans l’API commune | Réussi |
+| Banc de la vraie interface et API | 32/32 contrôles réussis, dont les deux choix après défaite | Réussi |
+| Avant le clic | Bouton proposé après défaite uniquement, zone de solution cachée et vide ; dix essais et dix lignes conservés | Réussi |
+| Nouvelle partie sans révéler | Partie redémarrée, historique vide et aucune ancienne solution dans le DOM | Réussi |
+| Révélation à secret connu | Rouge–rouge–bleu–vert affiché dans l’ordre avec les bons noms et pastilles ; compteur à 10/10 et état API/historique inchangés ; focus sur le titre | Réussi |
+| Formats 1 440 × 1 000, 1 280 × 900, 390 × 844 et 320 × 568 | Contrôles de disposition avant/après révélation sans débordement horizontal ; inspection visuelle complémentaire sur les deux formats mobiles | Réussi dans le navigateur disponible |
+| Refus après révélation puis redémarrage | Solution conservée après refus d’un onzième coup ; nouvelle partie : zone vide et cachée, bouton masqué, compteur/historique remis à zéro | Réussi |
+| PWA sous le sous-répertoire | 4/4 contrôles réussis : manifeste, icônes, guide, jeu et cache v0.2.2 ; décodeur QR du navigateur indisponible | Réussi pour les contrôles exécutés |
+| Firefox, WebKit, toucher réel et lecteur d’écran | Non exécutés ici | À vérifier |
+
+Un essai visuel en mode normal a aussi été exécuté : dix propositions de quatre bleus, défaite, puis clic « Voir le code ». La solution affichée était jaune–jaune–orange–rouge, cohérente avec les indices 0/0 de cette partie aléatoire ; compteur à dix et historique de dix lignes conservés. Les tests à secret imposé ci-dessus vérifient en plus l’égalité exacte avec le secret attendu.
+
+Preuves locales hors des sources : `outputs/revelation-avant-choix-390.jpg`, `outputs/revelation-apres-choix-390.jpg`, `outputs/revelation-apres-choix-320.jpg`, et rapports `work/revelation-browser-20261202.txt` / `work/revelation-pwa-20261202.txt`. Ces changements, y compris l’amélioration de l’effacement déjà préparée, sont locaux et non publiés. Aucun tag n’a été modifié. Le script livré a été régénéré et le cache/les ressources versionnées sont préparés pour v0.2.2.
+
+## Effacer un choix avant validation · 2 décembre 2026
+
+Les cinq observations fournies (Chromium ordinateur, formats mobiles émulés 390 × 844 et 320 × 568, Firefox et WebKit ordinateur) signalent qu’aucune commande d’effacement n’a été identifiée et précisent qu’un bouton dédié n’est pas une exigence ajoutée. Il s’agit de retours fournis par l’utilisatrice, pas de cinq tests exécutés dans cette intervention.
+
+Avant modification, la liste permet de revenir à la valeur vide « Choisir… », sans expliquer que cela efface une couleur. Choix retenu : conserver les quatre listes natives, y proposer « Effacer ce choix » lorsqu’une couleur est sélectionnée et expliquer ce geste près de la proposition. Aucun bouton supplémentaire. L’effacement concerne uniquement la saisie en cours et ne modifie pas une proposition déjà validée.
+
+Vérification prévue avant essais : partir d’une partie connue avec un essai déjà enregistré ; choisir quatre couleurs, effacer successivement chacune des quatre positions depuis sa liste, vérifier la pastille vide et les trois autres choix conservés. Attendus : compteur, historique et état API inchangés par l’édition ; validation incomplète refusée sans essai ; proposition complétée ensuite acceptée. Redémarrage : quatre valeurs vides et libellés « Choisir… ». Vérifier l’aide et les commandes à 320 × 568, 390 × 844 et 1 440 × 1 000, puis relancer les contrôles du moteur, de l’interface et de la PWA.
+
+**Exécution locale le 2 décembre 2026, v0.2.1**, sous Node.js v24.22.3 et dans le navigateur intégré à Codex, à `http://127.0.0.1:4175/code_secret/` :
+
+| Vérification | Obtenu | Statut |
+| --- | --- | --- |
+| Moteur/API et PWA, tests Node | 55/55 réussis, dont les validations et le cache hors ligne simulé | Réussi |
+| Vraie interface et API | 31/31 contrôles réussis ; nouveau contrôle couvrant les quatre positions dans trois formats, soit 12 cas d’effacement | Réussi |
+| Effacer avant validation | Option « Effacer ce choix » disponible après sélection ; valeur et pastille effacées, trois autres choix conservés ; compteur et historique inchangés | Réussi |
+| Valider après effacement | Refus `invalid-length` sans consommation ; après correction, proposition acceptée ; redémarrage rétablit les libellés initiaux | Réussi |
+| Inspection à 320 × 568, 390 × 844 et 1 440 × 1 000 | Aide et commandes consultables par défilement vertical ; aucun débordement horizontal | Réussi |
+| Clavier sur la deuxième position à 320 × 568 | Liste ouverte, touche Début puis Entrée : retour à « Choisir… », pastille vide ; les trois autres couleurs restent, compteur 0/10, historique vide | Réussi |
+| PWA réelle sous `/code_secret/` | 4/4 contrôles réussis, manifeste et icônes servis, cache v0.2.1 prêt ; décodeur QR du navigateur indisponible | Réussi pour les quatre contrôles exécutés |
+| Firefox, WebKit et toucher réel | Non exécutés ici : seuls le navigateur intégré et les formats de page simulés étaient disponibles | À vérifier |
+
+L’aide est reliée aux quatre listes par `aria-describedby`, mais aucun essai au lecteur d’écran n’est revendiqué. Captures locales hors du projet : `outputs/effacer-choix-320.jpg`, `outputs/effacer-choix-390.jpg`, `outputs/effacer-choix-1440.jpg`. Les comptes rendus bruts sont conservés dans `work/effacer-choix-browser-20261202.txt` et `work/effacer-choix-pwa-20261202.txt`.
+
+Le script livré a été régénéré. La version du jeu et celle du cache passent à v0.2.1 ; les URL versionnées sont actualisées pour la prochaine livraison PWA. Ces changements sont locaux et ne sont pas encore publiés sur GitHub ou GitHub Pages. Aucun tag n’est modifié.
 
 ## Repères Git : jalon-1, jalon-2 et sauvegarde
 
@@ -164,7 +250,7 @@ Décision proposée avec Codex : garder HTML/CSS/JavaScript natifs, séparer les
 
 Sources fournies : `tp2_mastermind.pdf`, édition 2.1, annexe `code-couleurs-1.0` ; `API commune de test — Code secret en couleurs.pdf`, contrat 0.2, édition Google 1.5 ; documents mis à jour le 28 octobre 2026. Ils décrivent le besoin et les rendus pédagogiques ; ils ne constituent pas une autorisation de publier ou transmettre des données.
 
-Palette exacte, dans l’ordre : **rouge, bleu, vert, jaune, orange, violet**. Le secret de quatre couleurs est tiré au hasard à chaque nouvelle partie et reste fixe pendant la partie ; répétitions autorisées. Une proposition valide consomme un essai et reste dans l’historique avec ses deux totaux. Les positions exactes sont comptées avant les occurrences restantes ; aucun pion ne compte deux fois. Une saisie invalide affiche une explication sans consommer d’essai. Quatre bonnes positions donnent la victoire, même au dixième essai ; sinon dix essais donnent la défaite. La fin bloque les propositions ; une nouvelle partie remet tout à zéro. Le secret n’est jamais révélé séparément, même après défaite.
+Palette exacte, dans l’ordre : **rouge, bleu, vert, jaune, orange, violet**. Le secret de quatre couleurs est tiré au hasard à chaque nouvelle partie et reste fixe pendant la partie ; répétitions autorisées. Une proposition valide consomme un essai et reste dans l’historique avec ses deux totaux. Les positions exactes sont comptées avant les occurrences restantes ; aucun pion ne compte deux fois. Une saisie invalide affiche une explication sans consommer d’essai. Quatre bonnes positions donnent la victoire, même au dixième essai ; sinon dix essais donnent la défaite. La fin bloque les propositions ; une nouvelle partie remet tout à zéro. Après une défaite, le joueur peut demander à voir le code ; il reste caché tant que ce choix n’est pas fait. Cette option d’interface est une personnalisation : le secret reste absent de l’API commune.
 
 ### Cas guidé : compter les répétitions
 

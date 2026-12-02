@@ -29,6 +29,7 @@ button.addEventListener('click', async () => {
       assert(api?.version === '0.2', 'API absente');
       assert(api.getState().status === 'not-started', 'Partie démarrée trop tôt');
       assert(node('code-fields').disabled, 'Saisie active avant démarrage');
+      assert(node('reveal-code').hidden && node('reveal-code').disabled && node('solution').hidden && node('solution-code').children.length === 0, 'Solution proposée ou préchargée avant la partie');
     });
     await check('Avant démarrage : game-not-started prioritaire sans consommation', async () => {
       const state = await api.submitGuess(null);
@@ -178,6 +179,98 @@ button.addEventListener('click', async () => {
       assert(won.status === 'won' && won.attempts === 2 && won.history.length === 2 && won.lastError === null, 'Action interface et API non synchronisées');
       assert(node('status').textContent.includes('Bravo') && node('error').textContent === '', 'Victoire ou suppression d’erreur non visible');
     });
+    await check('Raccourcis 1–6 : seule la case au focus change, sans essai ; modificateurs, hors case et fin de partie ignorés', async () => {
+      await api.startGame({ secret: red });
+      await api.submitGuess(blue);
+      const fields = [...doc.querySelectorAll('select')];
+      const palette = api.getConfig().colors;
+      const values = () => fields.map((select) => select.value);
+      const key = (target, value, options = {}) => {
+        const event = new frame.contentWindow.KeyboardEvent('keydown', { key: value, bubbles: true, cancelable: true, ...options });
+        target.dispatchEvent(event);
+        return event;
+      };
+      const before = JSON.stringify(api.getState());
+      const history = node('history').innerHTML;
+      assert(node('keyboard-help').textContent.includes('Seule cette case change'), 'Consigne clavier absente');
+      for (const field of fields) {
+        field.focus();
+        assert(field.getAttribute('aria-describedby').includes('keyboard-help'), 'Aide clavier non associée');
+        for (let i = 0; i < palette.length; i += 1) {
+          const previous = values();
+          const event = key(field, String(i + 1));
+          assert(event.defaultPrevented, 'Raccourci non pris en charge');
+          assert(doc.activeElement === field, 'Raccourci déplace le focus');
+          assert(fields.every((select, j) => select.value === (select === field ? palette[i] : previous[j])), 'Raccourci appliqué à une autre case');
+          assert(field.parentElement.querySelector('.swatch').dataset.color === palette[i], 'Pastille non actualisée');
+          assert(field.options[0].text === 'Effacer ce choix', 'Effacement perdu après raccourci');
+          assert(JSON.stringify(api.getState()) === before && node('history').innerHTML === history && node('counter').textContent === '1 / 10 essais', 'Raccourci valide ou modifie la partie');
+        }
+        for (const options of [{ ctrlKey: true }, { altKey: true }, { metaKey: true }, { isComposing: true }]) {
+          const previous = JSON.stringify(values());
+          assert(!key(field, '1', options).defaultPrevented && JSON.stringify(values()) === previous, 'Combinaison système ou composition interceptée');
+        }
+        for (const value of ['0', '7', 'a', 'Tab', 'ArrowDown', 'Enter']) {
+          const previous = JSON.stringify(values());
+          assert(!key(field, value).defaultPrevented && JSON.stringify(values()) === previous, 'Autre touche interceptée');
+        }
+      }
+      fields[1].focus();
+      assert(key(fields[1], '3', { shiftKey: true }).defaultPrevented && fields[1].value === 'vert', 'Chiffre avec Maj non reconnu');
+      node('restart').focus();
+      const outside = JSON.stringify(values());
+      key(node('restart'), '1');
+      key(fields[0], '1');
+      assert(JSON.stringify(values()) === outside && doc.activeElement === node('restart'), 'Raccourci actif hors de la case au focus');
+      for (const finish of ['won', 'lost']) {
+        await api.startGame({ secret: red });
+        fields[0].focus();
+        for (let i = 0; i < (finish === 'won' ? 1 : 10); i += 1) await api.submitGuess(finish === 'won' ? red : blue);
+        const state = JSON.stringify(api.getState());
+        const previous = JSON.stringify(values());
+        fields.forEach((field) => key(field, '5'));
+        assert(api.getState().status === finish && JSON.stringify(api.getState()) === state && JSON.stringify(values()) === previous, 'Raccourci actif après fin de partie');
+      }
+    });
+    await check('Effacer chaque position à 1440, 390 et 320 px : saisie seule modifiée, refus sans essai puis correction acceptée', async () => {
+      const fields = [...doc.querySelectorAll('select')];
+      const original = { width: frame.style.width, height: frame.style.height };
+      const choose = (select, value) => {
+        select.value = value;
+        select.dispatchEvent(new frame.contentWindow.Event('change', { bubbles: true }));
+      };
+      assert(node('selection-help').textContent.includes('Effacer ce choix'), 'Aide d’effacement absente');
+      for (const [width, height] of [[1440, 1000], [390, 844], [320, 568]]) {
+        frame.style.width = `${width}px`;
+        frame.style.height = `${height}px`;
+        await new Promise((resolve) => frame.contentWindow.requestAnimationFrame(resolve));
+        for (let position = 0; position < fields.length; position += 1) {
+          await api.startGame({ secret: red });
+          await api.submitGuess(blue);
+          const before = JSON.stringify(api.getState());
+          const history = node('history').innerHTML;
+          fields.forEach((select, i) => choose(select, basic[i]));
+          assert(fields[position].options[0].text === 'Effacer ce choix', 'Option d’effacement non identifiable');
+          assert(fields[position].getAttribute('aria-describedby').includes('selection-help'), 'Aide non associée à la liste');
+          choose(fields[position], '');
+          assert(fields[position].value === '' && fields[position].options[0].text === 'Choisir…', 'Choix non effacé');
+          assert(fields[position].parentElement.querySelector('.swatch').dataset.color === '', 'Pastille non effacée');
+          assert(fields.every((select, i) => select.value === (i === position ? '' : basic[i])), 'Un autre choix a changé');
+          assert(JSON.stringify(api.getState()) === before && node('history').innerHTML === history, 'Effacement modifie la partie validée');
+          node('submit').click();
+          const refused = api.getState();
+          assert(refused.lastError?.code === 'invalid-length' && refused.attempts === 1 && refused.history.length === 1, 'Effacement consomme un essai lors du refus');
+          assert(node('counter').textContent === '1 / 10 essais' && node('history').innerHTML === history, 'Refus modifie compteur ou historique');
+          fields.forEach((select) => choose(select, 'rouge'));
+          node('submit').click();
+          assert(api.getState().status === 'won' && api.getState().attempts === 2, 'Saisie corrigée non acceptée');
+          await api.startGame({ secret: red });
+          assert(fields.every((select) => select.value === '' && select.options[0].text === 'Choisir…'), 'Redémarrage ne réinitialise pas les options');
+        }
+        assert(doc.documentElement.scrollWidth <= doc.documentElement.clientWidth, `Débordement à ${width} px`);
+      }
+      Object.assign(frame.style, original);
+    });
     await check('Cas guidé pendant la partie : aucun essai ni historique modifié', async () => {
       await api.startGame({ secret: basic });
       await api.submitGuess(blue);
@@ -240,17 +333,61 @@ button.addEventListener('click', async () => {
       assert(api.getState().attempts === 9 && node('counter').textContent === '9 / 10 essais', 'Refus consomme un essai');
       const state = await api.submitGuess(red);
       assert(state.status === 'won' && node('status').textContent.includes('Bravo') && node('history').children.length === 10, 'Victoire au dixième incorrecte');
+      assert(node('reveal-code').hidden && node('solution').hidden && node('solution-code').children.length === 0, 'Révélation proposée après victoire');
     });
-    await check('Défaite au dixième visible et commandes désactivées', async () => {
-      await api.startGame({ secret: red });
+    await check('Défaite : révélation proposée mais code caché par défaut aux quatre formats', async () => {
+      await api.startGame({ secret: duplicate });
       for (let i = 0; i < 10; i += 1) await api.submitGuess(blue);
       assert(api.getState().status === 'lost' && node('status').textContent.includes('écoulés') && node('submit').disabled, 'Défaite incorrecte');
       assert(node('history').children.length === 10, 'Historique tronqué');
+      assert(node('code-fields').disabled && !node('restart').disabled, 'Commandes de fin incorrectes');
+      const message = 'Les dix essais sont écoulés. Vous pouvez choisir « Voir le code » ou lancer une nouvelle partie. Vos essais et leurs indices restent consultables.';
+      assert(node('status').textContent === message, 'Choix de révélation non expliqué après défaite');
+      assert(!/"(?:secret|solution)"\s*:/.test(JSON.stringify(api.getState())), 'Solution révélée dans l’état');
+      assert(!node('reveal-code').hidden && !node('reveal-code').disabled, 'Bouton de révélation indisponible après défaite');
+      assert(node('solution').hidden && node('solution-code').children.length === 0, 'Solution révélée sans choix du joueur');
+      const original = { width: frame.style.width, height: frame.style.height };
+      for (const [width, height] of [[1440, 1000], [1280, 900], [390, 844], [320, 568]]) {
+        frame.style.width = `${width}px`;
+        frame.style.height = `${height}px`;
+        await new Promise((resolve) => frame.contentWindow.requestAnimationFrame(resolve));
+        assert(doc.documentElement.scrollWidth <= doc.documentElement.clientWidth, `Débordement du message à ${width} px`);
+        assert(node('status').scrollHeight <= node('status').clientHeight, 'Message de fin tronqué');
+        assert(node('history').children.length === 10 && node('status').textContent === message, 'Résultats perdus au changement de format');
+      }
+      Object.assign(frame.style, original);
     });
     frame.style.width = '320px';
     await new Promise((resolve) => frame.contentWindow.requestAnimationFrame(() => frame.contentWindow.requestAnimationFrame(resolve)));
     await check('Largeur 320 px : dix essais consultables sans débordement horizontal', () => {
       assert(doc.documentElement.scrollWidth <= doc.documentElement.clientWidth, 'Débordement horizontal');
+    });
+    await check('Choix après défaite : rejouer sans révéler ou voir le code, sans modifier les essais, quatre formats', async () => {
+      node('restart').click();
+      await new Promise((resolve) => setTimeout(resolve, 0));
+      assert(api.getState().status === 'playing' && node('counter').textContent === '0 / 10 essais' && node('history').children.length === 0, 'Impossible de rejouer sans révéler');
+      assert(node('solution').hidden && node('solution-code').children.length === 0 && node('reveal-code').hidden, 'Ancien code présent après choix de rejouer sans révéler');
+      await api.startGame({ secret: duplicate });
+      for (let i = 0; i < 10; i += 1) await api.submitGuess(blue);
+      const before = JSON.stringify(api.getState());
+      const history = node('history').innerHTML;
+      node('reveal-code').click();
+      assert(!node('solution').hidden && node('reveal-code').hidden, 'Révélation non affichée après clic');
+      assert(JSON.stringify([...node('solution-code').querySelectorAll('li > span:last-child')].map((el) => el.textContent)) === JSON.stringify(duplicate), 'Secret révélé incorrect ou désordonné');
+      assert(JSON.stringify([...node('solution-code').querySelectorAll('.swatch')].map((el) => el.dataset.color)) === JSON.stringify(duplicate), 'Pastilles de solution incorrectes');
+      assert(doc.activeElement === node('solution-title'), 'Focus non transmis au résultat');
+      assert(node('counter').textContent === '10 / 10 essais' && node('status').textContent.includes('Le code est affiché ci-dessous.'), 'Message ou compteur de révélation incorrect');
+      assert(JSON.stringify(api.getState()) === before && node('history').innerHTML === history, 'Révélation modifie les données de la partie');
+      assert(!('revealSecret' in api) && !/"(?:secret|solution)"\s*:/.test(before), 'API de test étendue ou secret exposé');
+      const original = { width: frame.style.width, height: frame.style.height };
+      for (const [width, height] of [[1440, 1000], [1280, 900], [390, 844], [320, 568]]) {
+        frame.style.width = `${width}px`;
+        frame.style.height = `${height}px`;
+        await new Promise((resolve) => frame.contentWindow.requestAnimationFrame(resolve));
+        assert(doc.documentElement.scrollWidth <= doc.documentElement.clientWidth, `Solution déborde à ${width} px`);
+        assert(node('solution-code').children.length === 4, 'Solution tronquée');
+      }
+      Object.assign(frame.style, original);
     });
     await check('Après défaite : refus prioritaire et redémarrage entièrement remis à zéro', async () => {
       const before = api.getState();
@@ -259,10 +396,13 @@ button.addEventListener('click', async () => {
       const refused = await api.submitGuess(null);
       assert(refused.lastError.code === 'game-finished', 'Mauvaise priorité après défaite');
       assert(JSON.stringify({ ...refused, lastError: null }) === JSON.stringify(before) && node('history').innerHTML === history, 'Une proposition après défaite modifie la partie');
+      assert(node('status').textContent.includes('Le code est affiché ci-dessous.') && !node('solution').hidden && node('solution-code').children.length === 4, 'Révélation perdue après refus');
       const state = await api.startGame({ secret: duplicate });
       assert(state.status === 'playing' && state.attempts === 0 && state.history.length === 0 && state.lastGuess === null && state.lastResult === null && state.lastError === null, 'État non remis à zéro');
       assert(node('counter').textContent === '0 / 10 essais' && node('history').children.length === 0 && node('error').textContent === '', 'Écran non remis à zéro');
       assert([...doc.querySelectorAll('select')].every((select) => select.value === '') && !node('submit').disabled && !node('code-fields').disabled, 'Saisie non réinitialisée');
+      assert(!node('status').textContent.includes('reste caché') && !node('status').textContent.includes('écoulés'), 'Ancien message de défaite conservé');
+      assert(node('solution').hidden && node('solution-code').children.length === 0 && node('reveal-code').hidden && node('reveal-code').disabled, 'Ancienne solution conservée au redémarrage');
     });
     await check('Rechargement mode test : aucun secret ni état conservé', async () => {
       await load('../?test=1');

@@ -35,6 +35,8 @@ h3 { font-size: 1rem; }
 .status { margin: 20px 0 26px; min-height: 3.2em; color: var(--muted); font-size: .9rem; }
 fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
 legend { font-size: .85rem; font-weight: 700; margin-bottom: 12px; }
+.selection-help { color: var(--muted); font-size: .8rem; margin: 0 0 16px; }
+.keyboard-help kbd { font: inherit; color: var(--ink); border: 1px solid #acb8ab; border-radius: 3px; padding: 0 3px; white-space: nowrap; }
 .slots { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
 .slot { display: flex; flex-direction: column; align-items: center; gap: 9px; min-width: 0; font-size: .7rem; }
 .swatch { display: block; width: 34px; height: 34px; background: #e8e9e0; border: 2px solid #173c3850; border-radius: 50%; }
@@ -54,6 +56,10 @@ button:disabled, fieldset:disabled { opacity: .55; cursor: default; }
 .actions { display: flex; gap: 10px; flex-wrap: wrap; }
 .actions button { flex: 1; }
 .error { color: #9f242c; min-height: 1.6em; font-size: .85rem; margin: 12px 0; }
+.reveal-code { width: 100%; margin-top: 16px; }
+.solution { margin-top: 20px; padding: 16px; background: #e9eee3; border-radius: 10px; }
+.solution-code { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; list-style: none; padding: 0; margin: 16px 0; }
+.solution > p { margin-bottom: 0; }
 .history-section { margin-top: 32px; border-top: 1px solid #d7ddcf; padding-top: 22px; }
 .empty { color: var(--muted); font-size: .85rem; padding: 22px 10px; text-align: center; border: 1px dashed #cbd3c5; border-radius: 10px; }
 .history { list-style: none; padding: 0; margin: 0; }

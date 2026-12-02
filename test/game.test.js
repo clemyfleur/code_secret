@@ -1,13 +1,65 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { runInNewContext } from 'node:vm';
-import { COLORS, createGame } from '../src/game.js';
+import { COLORS, createGame, createGameWithReveal } from '../src/game.js';
 
 const basic = ['rouge', 'bleu', 'vert', 'jaune'];
 const duplicate = ['rouge', 'rouge', 'bleu', 'vert'];
 const reds = Array(4).fill('rouge');
 const blues = Array(4).fill('bleu');
 const initial = { status: 'not-started', attempts: 0, history: [], lastGuess: null, lastResult: null, lastError: null };
+
+test('révélation UI après défaite uniquement : même secret, copies et état de partie conservé', async () => {
+  const controller = createGameWithReveal();
+  const api = controller.api;
+  assert.equal(controller.revealSecret(), null);
+  assert.equal('revealSecret' in api, false);
+  await api.startGame({ secret: duplicate });
+  for (let i = 0; i < 9; i += 1) {
+    await api.submitGuess(blues);
+    assert.equal(controller.revealSecret(), null);
+  }
+  await api.submitGuess(blues);
+  const before = api.getState();
+  const revealed = controller.revealSecret();
+  assert.deepEqual(revealed, duplicate);
+  revealed.fill('orange');
+  assert.deepEqual(controller.revealSecret(), duplicate);
+  assert.deepEqual(api.getState(), before);
+  assert.deepEqual(Object.keys(api).sort(), ['getConfig', 'getState', 'startGame', 'submitGuess', 'version']);
+  await api.submitGuess(null);
+  assert.deepEqual(controller.revealSecret(), duplicate);
+  await api.startGame({ secret: basic });
+  assert.equal(controller.revealSecret(), null);
+  for (let i = 0; i < 10; i += 1) await api.submitGuess(Array(4).fill('violet'));
+  assert.deepEqual(controller.revealSecret(), basic);
+});
+
+test('victoire : aucune révélation distincte disponible et API commune inchangée', async () => {
+  const { api, revealSecret } = createGameWithReveal();
+  await api.startGame({ secret: duplicate });
+  await api.submitGuess(duplicate);
+  assert.equal(api.getState().status, 'won');
+  assert.equal(revealSecret(), null);
+  assert.equal('revealSecret' in createGame(), false);
+});
+
+test('défaite : aucun secret transmis dans la réponse, les getters ou le rendu, même après un refus', async () => {
+  const rendered = [];
+  const api = createGame((state) => rendered.push(state));
+  await api.startGame({ secret: reds });
+  let lost;
+  for (let i = 0; i < 10; i += 1) lost = await api.submitGuess(blues);
+  assert.equal(lost.status, 'lost');
+  assert.equal(lost.attempts, 10);
+  assert.equal(lost.history.length, 10);
+  const refused = await api.submitGuess(null);
+  assert.equal(refused.lastError.code, 'game-finished');
+  for (const state of [lost, refused, api.getState(), ...rendered]) {
+    assert.deepEqual(Object.keys(state).sort(), Object.keys(initial).sort());
+    assert.equal(JSON.stringify(state).includes('"rouge"'), false, 'Le secret connu a été transmis malgré des propositions bleues uniquement');
+  }
+});
 
 test('options ordinaires issues d’un autre contexte JavaScript acceptées', async () => {
   const api = createGame();

@@ -1,11 +1,11 @@
 // À incrémenter avec chaque livraison affectant les fichiers précachés.
-const VERSION = '0.2.0';
+const VERSION = '0.2.3';
 const ROOT = new URL('./', self.location.href);
 const PREFIX = `code-secret:${ROOT.pathname}:`;
 const CACHE = `${PREFIX}${VERSION}`;
 const SHELL = [
-  './index.html', './src/styles.css?v=0.2.0', './dist/app.js?v=0.2.0',
-  './src/pwa.js?v=0.2.0', './manifest.webmanifest', './assets/icon.svg',
+  './index.html', './src/styles.css?v=0.2.3', './dist/app.js?v=0.2.3',
+  './src/pwa.js?v=0.2.3', './manifest.webmanifest', './assets/icon.svg',
   './assets/icon-192.png', './assets/icon-512.png', './assets/icon-maskable-512.png',
   './assets/apple-touch-icon.png', './assets/qr-code-secret.png',
 ].map((path) => new URL(path, ROOT).href);
