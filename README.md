@@ -2,11 +2,19 @@
 
 ## Livraison du 2 décembre 2026 · jalon-2
 
-À la demande de l’utilisatrice, les changements du jour sont regroupés en v0.2.3 : effacement explicite d’un choix, révélation volontaire du secret après défaite, raccourcis de couleur sur la case au focus, tests et consignes `AGENTS.md` actualisés. Le commit de cette livraison est destiné à devenir la nouvelle cible de `jalon-2`. Vérifier sa cible effective dans les [tags du dépôt](https://github.com/clemyfleur/code_secret/tags) ; `jalon-1` et `jalon-2-avant-pwa` sont à conserver.
+À la demande de l’utilisatrice, les changements du jour sont regroupés en v0.2.3 : effacement explicite d’un choix, révélation volontaire du secret après défaite, raccourcis de couleur sur la case au focus, tests et consignes `AGENTS.md` actualisés. Cette livraison est publiée dans le commit [`46fc65e`](https://github.com/clemyfleur/code_secret/commit/46fc65e9c10158d546f4968b99262607036d8d86), associé au tag [`jalon-2`](https://github.com/clemyfleur/code_secret/releases/tag/jalon-2). L’ancienne cible `9a3f8fb` est conservée sous `jalon-2-avant-20261202` ; `jalon-1` et `jalon-2-avant-pwa` sont inchangés.
 
 Les mentions « local » et « non publié » dans les comptes rendus ci-dessous décrivent l’état au moment de ces essais, avant cette livraison. Les résultats locaux de v0.2.3 sont 58/58 tests Node, 33/33 contrôles de l’interface/API et 4/4 contrôles PWA. La synchronisation du script généré a été vérifiée de nouveau avant le commit. Ces résultats ne constituent pas une vérification du nouveau déploiement public.
 
 L’essai sur téléphone physique reste à effectuer sur la version publiée : refus d’une proposition de trois couleurs sans changement du compteur ni de l’historique, puis validation de quatre couleurs donnant un essai et une ligne d’historique. Consigner l’appareil, le système, le navigateur, la date, la version et les résultats réellement observés, conformément à `AGENTS.md`.
+
+## Comparaison avec le jeu de Mathilde · compte rendu transmis le 2 décembre 2026
+
+Compte rendu de l’utilisatrice, conservé tel que fourni :
+
+> J’ai comparé mon jeu à celui de Mathilde. Les 56 cas lancés sur mon jeu ont réussi. Chez Mathilde, les 12 scénarios de calcul des indices ont donné les résultats attendus à l’écran, y compris avec des répétitions. Une proposition incomplète ne consomme pas d’essai, mais le message « Couleur non autorisée » ne dit pas qu’il manque des couleurs. J’ai aussi constaté que le code secret est affiché après une défaite. Huit séries restent à lancer dès que le point d’entrée `window.codeSecretTest` sera disponible.
+
+Les versions/commits des deux jeux, l’environnement et la date d’exécution de cette comparaison ne sont pas précisés dans le compte rendu. Ces résultats rapportés sont distincts des contrôles locaux de Codex décrits ci-dessous ; les huit séries annoncées restent à exécuter. Aucun nouveau test n’a été lancé pour cette mise à jour documentaire.
 
 ## Raccourcis de couleur sur la case au focus · 2 décembre 2026
 
@@ -86,19 +94,20 @@ L’aide est reliée aux quatre listes par `aria-describedby`, mais aucun essai 
 
 Le script livré a été régénéré. La version du jeu et celle du cache passent à v0.2.1 ; les URL versionnées sont actualisées pour la prochaine livraison PWA. Ces changements sont locaux et ne sont pas encore publiés sur GitHub ou GitHub Pages. Aucun tag n’est modifié.
 
-## Repères Git : jalon-1, jalon-2 et sauvegarde
+## Repères Git : jalon-1, jalon-2 et sauvegardes
 
-État vérifié sur GitHub le **25 novembre 2026**, après le remplacement de `jalon-2` explicitement confirmé par l’utilisatrice :
+État vérifié sur GitHub le **2 décembre 2026**, après le remplacement de `jalon-2` explicitement confirmé par l’utilisatrice :
 
 | Tag | Commit associé | Contenu |
 | --- | --- | --- |
 | [jalon-1](https://github.com/clemyfleur/code_secret/tree/jalon-1) | `99d8ad6f6a9b5f00f7b6a84e17690cdddf807c4a` | Première remise, conservée sans modification |
-| [jalon-2](https://github.com/clemyfleur/code_secret/releases/tag/jalon-2) | `9a3f8fb1efe2a8602d6e9f046cdc07bd581d7d21` | Jeu v0.2.0 avec PWA, icônes, QR code, résultats des vérifications et procédure d’installation et de test hors connexion |
+| [jalon-2](https://github.com/clemyfleur/code_secret/releases/tag/jalon-2) | `46fc65e9c10158d546f4968b99262607036d8d86` | Jeu v0.2.3 : effacement, révélation volontaire après défaite, raccourcis clavier, tests et consignes actualisés ; PWA, QR code et procédure d’installation conservés |
+| [jalon-2-avant-20261202](https://github.com/clemyfleur/code_secret/tree/jalon-2-avant-20261202) | `9a3f8fb1efe2a8602d6e9f046cdc07bd581d7d21` | Sauvegarde de la cible précédente de `jalon-2`, jeu v0.2.0 avec PWA, QR code et procédure d’installation |
 | [jalon-2-avant-pwa](https://github.com/clemyfleur/code_secret/tree/jalon-2-avant-pwa) | `0731e8ca59b1aef2244d6aa597b9e9127e4dd7f2` | Sauvegarde de l’ancienne cible de `jalon-2`, avant les ajouts PWA |
 
-Le tag `jalon-2` a été remplacé à la demande de l’utilisatrice pour inclure la version publiée avec la PWA et sa procédure. L’ancienne version reste accessible grâce à `jalon-2-avant-pwa` ; `jalon-1` est inchangé. La [release Jalon 2](https://github.com/clemyfleur/code_secret/releases/tag/jalon-2) présente cette mise à jour.
+Le 25 novembre, `jalon-2` avait été déplacé sur `9a3f8fb` pour inclure la PWA et sa procédure, avec sauvegarde de la version précédente sous `jalon-2-avant-pwa`. Le 2 décembre, à la demande explicite de l’utilisatrice, il a été remplacé sur `46fc65e` pour inclure les améliorations du jour. La cible `9a3f8fb` et ses notes de release sont conservées sous [`jalon-2-avant-20261202`](https://github.com/clemyfleur/code_secret/releases/tag/jalon-2-avant-20261202). `jalon-1` et `jalon-2-avant-pwa` restent inchangés. La [release Jalon 2](https://github.com/clemyfleur/code_secret/releases/tag/jalon-2) présente la v0.2.3.
 
-Cette actualisation du README est un commit documentaire ultérieur sur `main` : elle ne déplace aucun des trois tags et n’est pas ajoutée rétroactivement au contenu figé de `jalon-2`. GitHub Pages suit `main`, indépendamment des tags. Les mentions de tags « inchangés » dans les comptes rendus plus bas décrivent leur état au moment de ces opérations, avant le remplacement explicite de `jalon-2`.
+Cette actualisation du README est un commit documentaire ultérieur sur `main` : elle ne déplace aucun des quatre tags et n’est pas ajoutée rétroactivement au contenu figé de `jalon-2`. GitHub Pages suit `main`, indépendamment des tags. Les mentions de tags « inchangés » dans les comptes rendus décrivent leur état au moment de ces opérations, avant les remplacements explicites de `jalon-2`.
 
 ## PWA installable · préparation et vérification du 25 novembre 2026
 
