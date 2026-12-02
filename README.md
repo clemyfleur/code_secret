@@ -1,5 +1,37 @@
 # Code secret en couleurs · v0.2.3
 
+## Nouvelle vérification PWA après fermeture · 2 décembre 2026
+
+Plan avant exécution : fermer les onglets du jeu publié et de ses bancs de test afin de libérer les anciennes pages contrôlées par le service worker. Rouvrir le banc PWA public, lancer les quatre contrôles et relever la version réellement affichée. Attendus : application v0.2.3, 4/4 contrôles réussis, aucun échec ; conserver le résultat précédent et signaler toute limite. Publier uniquement le README sans modifier les tags.
+
+### Fermeture, réouverture et version observée
+
+Le 2 décembre 2026, les cinq onglets du jeu et de ses bancs de test présents dans le navigateur intégré de Codex ont été fermés. L’inventaire de ce navigateur ne contenait alors plus que la page GitHub de la release. Le banc PWA public a été rouvert et lancé. Il a encore chargé une application affichant **v0.2.0**, avec le message « Une mise à jour est prête », puis donné **3 réussites et 1 échec**.
+
+Le banc a été refermé ; après vérification de l’absence d’onglet du jeu dans ce navigateur et une attente supplémentaire de dix secondes, une seconde ouverture et une seconde exécution ont donné le même résultat. Les deux exécutions sont distinctes de l’essai précédent conservé ci-dessous. Le déploiement du commit [`52c6c070cce455876f7acbe0a751a2800e9c666f`](https://github.com/clemyfleur/code_secret/actions/runs/46864333785) avait réussi avant ces tentatives ; ses changements depuis `46fc65e` sont documentaires.
+
+### Résultat des 4 contrôles PWA
+
+| Contrôle | Attendu | Observé aux deux tentatives | Statut |
+| --- | --- | --- | --- |
+| Guide et QR affiché | Guide complet, QR chargé et lien public exact | Validé | Réussi |
+| Manifeste et icônes | Ressources accessibles, démarrage dans le bon sous-répertoire et dimensions correctes | Validé | Réussi |
+| Application normale à 375 px | API absente, un coup produit un essai et une ligne, aucun débordement avec les guides ouverts | Validé sur la v0.2.0 effectivement affichée | Réussi sur cette version |
+| Service worker, cache et indication hors connexion | Bon périmètre, ressources en cache et indication « hors connexion » | Échec sur l’indication à l’écran ; message de mise à jour prête toujours présent | Échoué |
+
+Rapport identique aux deux tentatives :
+
+```text
+OK Guide présent, QR affiché, URL publique exacte
+OK Manifeste et icônes servis sous le sous-répertoire courant
+OK Application normale jouable à 375 px, guide sans débordement
+ÉCHEC après 3 réussites : État hors ligne absent
+```
+
+Dernier [banc exécuté](https://clemyfleur.github.io/code_secret/test/pwa.html?verification=20261202-apres-fermeture-2), application chargée : `https://clemyfleur.github.io/code_secret/#installer`. **Les quatre contrôles PWA sur v0.2.3 restent non validés**, puisque cette version n’a pas été chargée en mode normal lors de ces tentatives. Fermer les onglets accessibles n’a pas suffi dans cette session ; la cause précise du maintien de l’ancienne version reste à diagnostiquer. Aucun cache n’a été vidé, aucune activation de service worker n’a été forcée et aucun fichier du jeu n’a été changé. Le décodage QR complémentaire n’a pas été atteint ; installation et mode avion sur appareil réel restent à vérifier. Les 33 contrôles du jeu ne sont pas relancés ici : leur succès précédent sur v0.2.3 est conservé ci-dessous.
+
+Seul ce compte rendu est ajouté au README ; les quatre tags sont conservés.
+
 ## Vérifications sur GitHub Pages · 2 décembre 2026
 
 Plan consigné avant exécution : ouvrir les bancs publics [du jeu](https://clemyfleur.github.io/code_secret/test/browser.html?verification=20261202-v023) et [de la PWA](https://clemyfleur.github.io/code_secret/test/pwa.html?verification=20261202-v023) dans le navigateur intégré de Codex. Chaque banc ouvre ses propres parties de test ; le banc du jeu utilise l’API de la même interface avec des états connus. Lancer une fois chaque série et relever les rapports, la version affichée, l’URL de l’application et le commit déployé. Attendus : 33 contrôles du jeu réussis et 4 contrôles PWA réussis, aucun échec, jeu v0.2.3 et cache correspondant. Signaler séparément tout contrôle non disponible, l’installation et le mode avion sur appareil réel. Les tags doivent rester inchangés.
