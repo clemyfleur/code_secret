@@ -16,7 +16,7 @@ const server = createServer(async (req, res) => {
     const name = `/${pathname.slice(base.length)}`;
     const target = path.resolve(root, `.${name.endsWith('/') ? `${name}index.html` : name}`);
     const relative = path.relative(root, target);
-    const allowed = ['index.html', 'manifest.webmanifest', 'sw.js'].includes(relative) || relative.startsWith(`src${path.sep}`) || relative.startsWith(`assets${path.sep}`) || relative === `dist${path.sep}app.js`
+    const allowed = ['index.html', 'update.html', 'manifest.webmanifest', 'sw.js'].includes(relative) || relative.startsWith(`src${path.sep}`) || relative.startsWith(`assets${path.sep}`) || relative === `dist${path.sep}app.js`
       || ['test/browser.html', 'test/browser.js', 'test/pwa.html', 'test/pwa.js', 'examples/morpion/index.html'].some((entry) => relative === entry.replaceAll('/', path.sep));
     if (!allowed || relative.startsWith('..') || !(await stat(target)).isFile()) {
       res.writeHead(404).end('Fichier introuvable'); return;

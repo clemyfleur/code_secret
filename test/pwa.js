@@ -2,6 +2,7 @@ const report = document.getElementById('report');
 const button = document.getElementById('run');
 const frame = document.getElementById('app');
 const assert = (ok, message) => { if (!ok) throw new Error(message); };
+const EXPECTED_VERSION = 'v0.2.4';
 button.addEventListener('click', async () => {
   button.disabled = true;
   report.textContent = '';
@@ -39,6 +40,7 @@ button.addEventListener('click', async () => {
       }
     });
     await check('Application normale jouable à 375 px, guide sans débordement', async () => {
+      assert(node('version').textContent === EXPECTED_VERSION, `Version ancienne : ${node('version').textContent} ; attendue : ${EXPECTED_VERSION}. Ouvrir ../update.html`);
       assert(!('codeSecretTest' in win), 'API de test exposée');
       assert(!node('submit').disabled, 'Jeu bloqué');
       const palette = ['rouge', 'bleu', 'vert', 'jaune'];
@@ -62,7 +64,12 @@ button.addEventListener('click', async () => {
         const response = await cache.match(new URL(file, registration.scope).href);
         assert(response?.ok, `Ressource absente : ${file}`);
       }
-      assert(node('offline-status').textContent.includes('hors connexion'), 'État hors ligne absent');
+      const deadline = Date.now() + 15000;
+      while (!node('offline-status').textContent.includes('prêt hors connexion') && Date.now() < deadline) {
+        await new Promise((resolve) => setTimeout(resolve, 50));
+      }
+      assert(node('offline-status').textContent.includes('prêt hors connexion'), 'État hors ligne absent');
+      assert(!registration.waiting, 'Mise à jour encore en attente : ouvrir ../update.html');
     });
     if ('BarcodeDetector' in window) {
       const formats = await BarcodeDetector.getSupportedFormats();

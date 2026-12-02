@@ -55,7 +55,7 @@
       await navigator.serviceWorker.ready;
       offline.textContent = 'Jeu prêt hors connexion sur cet appareil. Recharger ou rouvrir démarre une nouvelle partie.';
       const showUpdate = () => {
-        offline.textContent = 'Une mise à jour est prête. Elle sera appliquée après fermeture de toutes les fenêtres du jeu et réouverture. Votre partie en cours reste disponible.';
+        offline.textContent = 'Jeu prêt hors connexion. Une mise à jour est prête : utilisez le lien « Mettre à jour le jeu » lorsque vous voulez recommencer une partie. Votre partie en cours reste disponible.';
       };
       if (registration.waiting) showUpdate();
       registration.addEventListener('updatefound', () => {

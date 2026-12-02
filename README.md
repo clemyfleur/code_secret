@@ -1,4 +1,16 @@
-# Code secret en couleurs · v0.2.3
+# Code secret en couleurs · v0.2.4
+
+## Correction du parcours de mise à jour PWA · 2 décembre 2026
+
+Diagnostic : le service worker sert l’accueil depuis son cache et laisse volontairement le successeur en attente. Les fermetures d’onglets accessibles n’ont pas libéré la v0.2.0 dans la session observée ; la présence d’autres clients internes n’est pas établie. Aucun moyen d’activation explicite n’était proposé. Le quatrième contrôle confondait aussi l’annonce de mise à jour et l’absence de préparation hors connexion, et ne vérifiait pas la version cible.
+
+Choix : livrer la correction en v0.2.4, sans déplacer `jalon-2` (v0.2.3). Ajouter une page `update.html`, servie par le réseau même avec l’ancien cache, qui prépare la mise à jour et l’active uniquement sur clic explicite. Prévenir que le retour au jeu démarre une nouvelle partie et que les autres fenêtres utiliseront la nouvelle version à leur prochaine ouverture. Aucun rechargement automatique d’une partie ouverte. Séparer l’état du cache et l’annonce de mise à jour dans les contrôles ; exiger la version cible.
+
+Plan avant essais : tester l’absence d’activation spontanée, le message d’activation autorisé et le parcours utilisateur (attente, activation, retour, erreur). Vérifier le cache hors ligne simulé et la cohérence des fichiers versionnés. Publier la correction, utiliser la page de mise à jour sur le site public, puis relancer les quatre contrôles PWA et les contrôles du jeu. Attendus : v0.2.4, 4/4 contrôles PWA et 33/33 contrôles du jeu réussis ; conserver les échecs historiques et les limites sur appareil réel. Les tags restent inchangés.
+
+Vérification locale avant publication : **60/60 tests Node réussis**, dont deux nouveaux tests de régression (activation seulement sur commande de la page dédiée ; aucun effet avant clic, retour après changement de contrôleur et erreur de préparation). Précache, hors ligne simulé et conservation des autres caches vérifiés ; script généré à jour et syntaxe des scripts PWA vérifiée. Les résultats publics seront ajoutés après le déploiement.
+
+Pour sortir d’une ancienne version bloquée : ouvrir directement [la page de mise à jour](https://clemyfleur.github.io/code_secret/update.html), attendre sa préparation puis choisir « Appliquer la mise à jour et ouvrir le jeu ». La partie de cette fenêtre redémarre. La mise à jour utilise l’activation explicite `skipWaiting()` puis le changement de contrôleur, selon le [cycle de vie documenté des service workers](https://developer.mozilla.org/en-US/docs/Web/API/Service_Worker_API/Using_Service_Workers#updating_your_service_worker). Aucune activation forcée n’a lieu au simple chargement de la page.
 
 ## Nouvelle vérification PWA après fermeture · 2 décembre 2026
 

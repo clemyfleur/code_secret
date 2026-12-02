@@ -15,6 +15,7 @@ async function worker({ failInstall = false } = {}) {
   const stores = new Map([['another-app', new Map()], ['code-secret:/other/:old', new Map()], ['code-secret:/code_secret/:old', new Map()]]);
   let networkCalls = 0;
   let claims = 0;
+  let activations = 0;
   const caches = {
     keys: async () => [...stores.keys()],
     delete: async (key) => stores.delete(key),
@@ -37,7 +38,7 @@ async function worker({ failInstall = false } = {}) {
   };
   runInNewContext(workerSource, {
     URL, Request, caches,
-    self: { location: { href: `${base}sw.js` }, clients: { claim: async () => { claims += 1; } }, addEventListener: (type, listener) => { handlers[type] = listener; } },
+    self: { location: { href: `${base}sw.js` }, skipWaiting: async () => { activations += 1; }, clients: { claim: async () => { claims += 1; } }, addEventListener: (type, listener) => { handlers[type] = listener; } },
     fetch: async () => { networkCalls += 1; throw new TypeError('offline'); },
   });
   const lifecycle = (type) => {
@@ -50,8 +51,58 @@ async function worker({ failInstall = false } = {}) {
     handlers.fetch({ request: { url, mode, method }, respondWith: (promise) => { response = promise; } });
     return response;
   };
-  return { lifecycle, request, stores, networkCalls: () => networkCalls, claims: () => claims };
+  const message = async (data, url) => {
+    let pending;
+    handlers.message({ data, source: url ? { url } : null, waitUntil: (promise) => { pending = promise; } });
+    await pending;
+  };
+  return { lifecycle, request, message, stores, networkCalls: () => networkCalls, claims: () => claims, activations: () => activations };
 }
+
+test('mise à jour : activation uniquement après commande depuis la page dédiée', async () => {
+  const w = await worker();
+  await w.lifecycle('install');
+  assert.equal(w.activations(), 0);
+  for (const [data, url] of [
+    [{ type: 'OTHER' }, `${base}update.html`], [{ type: 'ACTIVATE_UPDATE' }, base],
+    [{ type: 'ACTIVATE_UPDATE' }, 'https://other.test/code_secret/update.html'],
+    [{ type: 'ACTIVATE_UPDATE' }, null],
+  ]) await w.message(data, url);
+  assert.equal(w.activations(), 0);
+  await w.message({ type: 'ACTIVATE_UPDATE' }, `${base}update.html`);
+  assert.equal(w.activations(), 1);
+});
+
+test('page de mise à jour : aucun effet avant clic, activation puis navigation ou erreur', async () => {
+  const source = await readFile(new URL('src/update.js', root), 'utf8');
+  for (const mode of ['waiting', 'active', 'error']) {
+    const nodes = { 'update-status': { textContent: '' }, 'apply-update': { disabled: true, addEventListener(type, fn) { this[type] = fn; } } };
+    const events = {};
+    const messages = [];
+    const navigations = [];
+    const registration = { installing: null, waiting: mode === 'waiting' ? { postMessage: (data) => messages.push(data.type) } : null, update: async () => {} };
+    await runInNewContext(source, {
+      document: { getElementById: (id) => nodes[id] },
+      navigator: { serviceWorker: { register: async () => { if (mode === 'error') throw new Error('offline'); return registration; }, ready: Promise.resolve(registration), addEventListener: (type, fn) => { events[type] = fn; } } },
+      window: { isSecureContext: true, location: { replace: (path) => navigations.push(path) } },
+    });
+    assert.equal(messages.length, 0);
+    assert.equal(navigations.length, 0);
+    if (mode === 'error') {
+      assert.equal(nodes['apply-update'].disabled, true);
+      assert.match(nodes['update-status'].textContent, /connexion/);
+    } else {
+      assert.equal(nodes['apply-update'].disabled, false);
+      nodes['apply-update'].click();
+      if (mode === 'waiting') {
+        assert.deepEqual(messages, ['ACTIVATE_UPDATE']);
+        assert.equal(navigations.length, 0);
+        events.controllerchange();
+      }
+      assert.deepEqual(navigations, ['./']);
+    }
+  }
+});
 
 test('manifeste : identité, démarrage et icônes valides sous /code_secret/', async () => {
   const manifest = JSON.parse(await readFile(new URL('manifest.webmanifest', root)));
