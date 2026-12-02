@@ -1,5 +1,9 @@
 # Code secret en couleurs · v0.2.4
 
+## Relance des 33 contrôles du jeu sur v0.2.4 · 2 décembre 2026
+
+Plan avant exécution : conserver les 33 contrôles existants, exiger v0.2.4 dès le premier contrôle et distinguer leurs URL de chargement de celles utilisées auparavant par la v0.2.3. Le banc ajoute un paramètre `verification-version=v0.2.4` aux URL de l’application, en conservant les paramètres de mode test. Versionner aussi son script pour éviter une ancienne copie. Publier ces seuls ajustements du banc et la documentation, puis lancer le banc public. Attendu : 33/33 contrôles réussis, 0 échec, version effectivement affichée v0.2.4. Aucun changement du moteur, de la PWA ou des tags.
+
 ## Correction du parcours de mise à jour PWA · 2 décembre 2026
 
 Diagnostic : le service worker sert l’accueil depuis son cache et laisse volontairement le successeur en attente. Les fermetures d’onglets accessibles n’ont pas libéré la v0.2.0 dans la session observée ; la présence d’autres clients internes n’est pas établie. Aucun moyen d’activation explicite n’était proposé. Le quatrième contrôle confondait aussi l’annonce de mise à jour et l’absence de préparation hors connexion, et ne vérifiait pas la version cible.

@@ -1,6 +1,7 @@
 const frame = document.getElementById('app');
 const report = document.getElementById('report');
 const button = document.getElementById('run');
+const expectedVersion = 'v0.2.4';
 const red = Array(4).fill('rouge');
 const blue = Array(4).fill('bleu');
 const basic = ['rouge', 'bleu', 'vert', 'jaune'];
@@ -9,7 +10,9 @@ const assert = (condition, message) => { if (!condition) throw new Error(message
 const load = (url) => new Promise((resolve, reject) => {
   const timeout = setTimeout(() => reject(new Error('Chargement trop long')), 10000);
   frame.onload = () => { clearTimeout(timeout); resolve(); };
-  frame.src = url;
+  const target = new URL(url, window.location.href);
+  target.searchParams.set('verification-version', expectedVersion);
+  frame.src = target.href;
 });
 
 button.addEventListener('click', async () => {
@@ -26,6 +29,7 @@ button.addEventListener('click', async () => {
     const doc = frame.contentDocument;
     const node = (id) => doc.getElementById(id);
     await check('API 0.2 exposée ; état initial not-started ; saisie désactivée', () => {
+      assert(node('version').textContent === expectedVersion, `Version chargée : ${node('version').textContent} ; attendue : ${expectedVersion}`);
       assert(api?.version === '0.2', 'API absente');
       assert(api.getState().status === 'not-started', 'Partie démarrée trop tôt');
       assert(node('code-fields').disabled, 'Saisie active avant démarrage');
