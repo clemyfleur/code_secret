@@ -8,9 +8,43 @@ Choix : livrer la correction en v0.2.4, sans déplacer `jalon-2` (v0.2.3). Ajout
 
 Plan avant essais : tester l’absence d’activation spontanée, le message d’activation autorisé et le parcours utilisateur (attente, activation, retour, erreur). Vérifier le cache hors ligne simulé et la cohérence des fichiers versionnés. Publier la correction, utiliser la page de mise à jour sur le site public, puis relancer les quatre contrôles PWA et les contrôles du jeu. Attendus : v0.2.4, 4/4 contrôles PWA et 33/33 contrôles du jeu réussis ; conserver les échecs historiques et les limites sur appareil réel. Les tags restent inchangés.
 
-Vérification locale avant publication : **60/60 tests Node réussis**, dont deux nouveaux tests de régression (activation seulement sur commande de la page dédiée ; aucun effet avant clic, retour après changement de contrôleur et erreur de préparation). Précache, hors ligne simulé et conservation des autres caches vérifiés ; script généré à jour et syntaxe des scripts PWA vérifiée. Les résultats publics seront ajoutés après le déploiement.
+Vérification locale avant publication : **60/60 tests Node réussis**, dont deux nouveaux tests de régression (activation seulement sur commande de la page dédiée ; aucun effet avant clic, retour après changement de contrôleur et erreur de préparation). Précache, hors ligne simulé et conservation des autres caches vérifiés ; script généré à jour et syntaxe des scripts PWA vérifiée.
 
 Pour sortir d’une ancienne version bloquée : ouvrir directement [la page de mise à jour](https://clemyfleur.github.io/code_secret/update.html), attendre sa préparation puis choisir « Appliquer la mise à jour et ouvrir le jeu ». La partie de cette fenêtre redémarre. La mise à jour utilise l’activation explicite `skipWaiting()` puis le changement de contrôleur, selon le [cycle de vie documenté des service workers](https://developer.mozilla.org/en-US/docs/Web/API/Service_Worker_API/Using_Service_Workers#updating_your_service_worker). Aucune activation forcée n’a lieu au simple chargement de la page.
+
+### Vérification publique du parcours de mise à jour
+
+Le [déploiement du commit `38a4d3b51128cb36a74a7b4a649d7d3238807180`](https://github.com/clemyfleur/code_secret/actions/runs/46865417403) a réussi le 2 décembre 2026. Dans la session du navigateur intégré de Codex qui restait bloquée en v0.2.0, la page `update.html` s’ouvre et annonce « La mise à jour est prête ». Le bouton devient disponible ; aucune navigation n’est déclenchée avant le clic. Après le clic, retour à l’accueil : **v0.2.4**, compteur **0/10**, historique vide et message « Jeu prêt hors connexion sur cet appareil ». La reprise est donc vérifiée sur cette session sans effacement manuel des données du site. La raison précise pour laquelle les fermetures précédentes n’avaient pas libéré l’ancien contrôleur reste indéterminée ; le nouveau parcours supprime cette dépendance à la fermeture de tous les clients.
+
+### Résultats des 4 contrôles PWA après correction
+
+Banc public : [PWA v0.2.4](https://clemyfleur.github.io/code_secret/test/pwa.html?verification=20261202-v024), lancé une fois après l’activation. Application : `https://clemyfleur.github.io/code_secret/#installer`. Version effectivement affichée et exigée par le banc : **v0.2.4**.
+
+| Contrôle automatisé | Résultat observé | Statut |
+| --- | --- | --- |
+| Guide, QR affiché et URL publique exacte | Guide présent, QR chargé aux dimensions attendues, lien public exact | Réussi |
+| Manifeste et icônes sous `/code_secret/` | Manifeste et icônes accessibles, périmètre et dimensions corrects | Réussi |
+| Application normale jouable à 375 px | v0.2.4, API absente, un coup donne 1 essai et 1 ligne, aucun débordement avec les guides ouverts | Réussi |
+| Service worker et ressources en cache | Bon périmètre, fichiers v0.2.4 présents dans le cache, indication de disponibilité hors connexion, aucune mise à jour en attente | Réussi |
+
+```text
+OK Guide présent, QR affiché, URL publique exacte
+OK Manifeste et icônes servis sous le sous-répertoire courant
+OK Application normale jouable à 375 px, guide sans débordement
+OK Service worker actif dans le bon périmètre et fichiers prêts en cache
+NON VÉRIFIÉ : décodeur QR indisponible dans ce navigateur.
+
+4 contrôles PWA réussis ; 0 échec.
+Version : v0.2.4
+Application : https://clemyfleur.github.io/code_secret/#installer
+Installation réelle et mode avion : à confirmer sur appareil.
+```
+
+### Contrôle complémentaire du jeu et limites
+
+Le banc des 33 contrôles du jeu a également été relancé : **33/33 réussis**, mais son rapport relève **v0.2.3** à son URL de test habituelle `?autre=conserve&test=1`. Il ne constitue donc pas une preuve de 33 contrôles sur v0.2.4. Les quatre contrôles PWA ci-dessus ont, eux, vérifié v0.2.4 en mode normal, et les 60 tests Node portent sur les sources v0.2.4. Aucun changement des règles du moteur n’a été introduit dans cette correction.
+
+Le décodage QR, le scan physique, l’installation sur appareil et la réouverture en mode avion restent non vérifiés ici. Les échecs sur v0.2.0 sont conservés dans les sections historiques suivantes. `jalon-2` reste sur `46fc65e` (v0.2.3) ; cette correction v0.2.4 et son compte rendu sont publiés sur `main`, sans modifier aucun des quatre tags.
 
 ## Nouvelle vérification PWA après fermeture · 2 décembre 2026
 
