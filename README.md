@@ -1,5 +1,44 @@
 # Code secret en couleurs · v0.2.4
 
+## Testeur d’interface Playwright · 54 parcours · 9 décembre 2026
+
+Les essais ont été exécutés sur l’URL publique `https://clemyfleur.github.io/code_secret/` le **9 décembre 2026 à partir de 10 h 54 (Europe/Zurich)**, avec **Playwright 1.62.1**, **Chromium 151.0.7922.34** sous Windows, en arrière-plan. La version réellement affichée et vérifiée dans chaque parcours est **v0.2.4**.
+
+Le plan est consigné dans le README du testeur avant l’exécution : rejouer 18 parcours dans chacun des trois formats, vérifier les résultats visibles et produire des captures. Le testeur est organisé dans le dossier séparé `code-secret-testeur`. Il utilise les listes, boutons et touches du clavier avec Playwright. `window.codeSecretTest.startGame({ secret })` sert uniquement à préparer un secret connu ; aucun coup n’est joué par `submitGuess`. Le parcours d’ouverture normale conserve son secret aléatoire inconnu.
+
+### Résultats automatisés
+
+| Environnement | Parcours prévus | Réussis | Écarts observés par les assertions | Non vérifiés |
+| --- | ---: | ---: | ---: | ---: |
+| Ordinateur · 1 440 × 1 000 px | 18 | 18 | 0 | 0 |
+| Largeur mobile émulée · 375 × 844 px | 18 | 18 | 0 | 0 |
+| Largeur mobile émulée · 320 × 568 px | 18 | 18 | 0 | 0 |
+| **Total** | **54** | **54** | **0** | **0** |
+
+Les 18 parcours comprennent l’ouverture normale et un coup valide ; le refus de trois couleurs puis la correction ; neuf scénarios d’indices avec ordre des couleurs et répétitions ; la modification et l’effacement de chaque case ; Tab/Maj+Tab et les six raccourcis ; une victoire puis le redémarrage ; la victoire au dixième avec refus d’une proposition incomplète au neuvième ; la défaite puis la révélation volontaire ; la défaite puis le redémarrage sans révéler ; le redémarrage d’une partie en cours après erreur.
+
+Les vérifications portent sur le compteur, les lignes de l’historique, les noms et l’ordre des couleurs, la couleur CSS des pastilles, les indices, les messages, les commandes désactivées après fin, la solution cachée avant choix et les remises à zéro. Après fin, le contrôle utilise les commandes désactivées et l’absence d’effet d’Entrée ; aucune soumission API n’est forcée. Des mesures de largeur et d’intersection complètent les captures pour repérer débordements horizontaux et chevauchements entre pastilles et indices.
+
+Un lancement supplémentaire **avec fenêtre visible** du parcours victoire puis redémarrage à 1 440 px a réussi. Un essai préalable à 375 px (proposition incomplète puis correction) a aussi réussi. Ces deux essais ont leurs rapports distincts et ne sont pas ajoutés au total des 54 parcours.
+
+### Preuves et relecture visuelle
+
+Le rapport HTML principal contient **72 captures**, l’état de départ, l’attendu, les actions effectuées, les observations, la version et le statut de chaque parcours. Les résultats JSON, les images et l’ouverture d’un cas et de sa capture dans le rapport HTML ont été vérifiés. Aucune trace d’échec n’a été conservée puisque tous les parcours ont réussi ; le testeur prévoit leur conservation lors d’un écart ou d’un blocage.
+
+Les preuves restent conservées localement dans le dossier frère `../code-secret-testeur/reports/2026-12-09T09-54-14-349Z-chromium-headless/` : `index.html`, `results.json`, `captures/`, `audit.json` et `relecture-visuelle.md`. Cette publication sur GitHub porte uniquement sur le présent README ; le testeur et ses captures ne sont pas téléversés.
+
+Cinq captures ont été relues aux trois formats : victoire à 1 440 px, répétitions à 375 px, défaite avec solution révélée à 375 px, proposition incomplète à 320 px et défaite avant révélation à 320 px. Aucun indice recouvert n’y a été relevé. Cette relecture est un échantillon des 72 captures.
+
+**Observation ergonomique distincte des assertions réussies :** à 320 px, le libellé « Choisir… » est abrégé dans la liste fermée. Le champ reste identifiable par son intitulé de position et le refus indique explicitement qu’il manque des couleurs. Une amélioration possible serait un libellé plus court ou davantage de largeur pour les listes sur très petit écran. Aucune correction du jeu n’a été appliquée.
+
+Exemple vérifié dans le parcours `375-indices-6` : secret préparé rouge–rouge–bleu–vert, puis quatre rouges choisis et validés par l’interface. L’écran montre **2 bien placées, 0 mal placée et 1 essai utilisé**, avec quatre rouges dans la ligne de l’historique. La capture permet de revoir l’ordre et la lisibilité de l’indice.
+
+### Limites et version de remise
+
+Seul Chromium est couvert ; les petits écrans sont émulés. Le téléphone physique, le toucher réel, le lecteur d’écran et les autres navigateurs restent non vérifiés. Les contextes du testeur sont neufs et bloquent les service workers pour isoler l’interface de l’ancien cache : ces 54 parcours ne testent donc pas la PWA, son installation ou le mode avion. Les quatre contrôles PWA antérieurs restent documentés séparément. Les résultats ne garantissent pas toutes les combinaisons de couleurs ni tous les usages possibles.
+
+Cette mise à jour documentaire ne relance aucun test et ne modifie ni le jeu ni les tags. À la publication de ce compte rendu, `jalon-2` conserve le commit `f5acdbb88ae2002541b6ca03b85b638d51d62d54` (v0.2.4 et résultats du 2 décembre), et sa cible précédente reste sauvegardée sous `jalon-2-avant-v0.2.4` (`46fc65e`). Les cinq tags sont conservés. Les mentions de cibles de tags dans les comptes rendus historiques ci-dessous décrivent leur état au moment de ces interventions.
+
 ## Relance des 33 contrôles du jeu sur v0.2.4 · 2 décembre 2026
 
 Plan avant exécution : conserver les 33 contrôles existants, exiger v0.2.4 dès le premier contrôle et distinguer leurs URL de chargement de celles utilisées auparavant par la v0.2.3. Le banc ajoute un paramètre `verification-version=v0.2.4` aux URL de l’application, en conservant les paramètres de mode test. Versionner aussi son script pour éviter une ancienne copie. Publier ces seuls ajustements du banc et la documentation, puis lancer le banc public. Attendu : 33/33 contrôles réussis, 0 échec, version effectivement affichée v0.2.4. Aucun changement du moteur, de la PWA ou des tags.
