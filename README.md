@@ -3,20 +3,21 @@
 Jeu solo inspiré du Mastermind : retrouvez quatre couleurs en dix essais. Le jeu et son API partagent la même partie. Application statique en français, sans compte ni serveur applicatif.
 
 - [Jouer sur GitHub Pages](https://clemyfleur.github.io/code_secret/)
-- [Dépôt GitHub](https://github.com/clemyfleur/code_secret) · [Version jalon-2](https://github.com/clemyfleur/code_secret/releases/tag/jalon-2)
+- [Dépôt GitHub](https://github.com/clemyfleur/code_secret) · [Version finale](https://github.com/clemyfleur/code_secret/releases/tag/final) · [Version jalon-2](https://github.com/clemyfleur/code_secret/releases/tag/jalon-2)
 - [Journal détaillé des essais, décisions et corrections](JOURNAL.md) · [Consignes de travail](AGENTS.md)
 
 ## Version et règles
 
-Synthèse actualisée le **9 décembre 2026**. Version affichée : **v0.2.4** ; contrat API : **0.2**.
+Synthèse actualisée le **12 décembre 2026**. Version affichée : **v0.2.4** ; contrat API : **0.2**.
 
 | Repère | Commit | Contenu |
 | --- | --- | --- |
+| [`final`](https://github.com/clemyfleur/code_secret/releases/tag/final) | `8911659f710bb7d25adf03b55e6d9dd91b03da44` | v0.2.4, README synthétique et journal des comptes rendus |
 | `jalon-2` | `7435c110d3e70ea8d550a88f28989c357ae9e979` | v0.2.4, correction PWA et bilan des 54 parcours Playwright |
 | `jalon-2-avant-playwright-20261209` | `f5acdbb88ae2002541b6ca03b85b638d51d62d54` | Sauvegarde avant le bilan Playwright |
 | `jalon-1` | `99d8ad6f6a9b5f00f7b6a84e17690cdddf807c4a` | Première remise conservée |
 
-Les [autres sauvegardes](https://github.com/clemyfleur/code_secret/tags) sont conservées. Cette réorganisation ajoute des documents sur `main` sans déplacer les tags. GitHub Pages suit `main`. Le tag de remise **`final` n’est pas encore créé**.
+Les [autres sauvegardes](https://github.com/clemyfleur/code_secret/tags) sont conservées. Le tag de remise **`final`**, créé le 9 décembre 2026, pointe vers le commit [`8911659`](https://github.com/clemyfleur/code_secret/commit/8911659f710bb7d25adf03b55e6d9dd91b03da44). La présente mise à jour documentaire est publiée ensuite sur `main`, sans déplacer les tags ; elle n’est donc pas incluse dans `final`. GitHub Pages suit `main`.
 
 Le secret est aléatoire, fixe pendant la partie, et contient quatre couleurs parmi **rouge, bleu, vert, jaune, orange, violet**, avec répétitions possibles. Une proposition valide consomme un essai. Les positions exactes sont comptées avant les couleurs restantes : aucune occurrence ne compte deux fois. Une saisie incomplète est refusée avec une explication, sans essai ni ligne supplémentaire. Quatre bonnes positions donnent la victoire, même au dixième essai ; sinon dix propositions valides donnent la défaite. La fin désactive les propositions ; « Nouvelle partie » remet le jeu à zéro.
 
@@ -91,4 +92,4 @@ Versions, environnement et date d’exécution de cette comparaison non précis�
 - **Couverture limitée :** autres navigateurs, lecteur d’écran, installation réelle, scan physique du QR et mode avion restent non vérifiés ici. Le cache disponible ne prouve pas à lui seul une réouverture sans réseau sur téléphone.
 - **Observation à 320 px :** « Choisir… » est abrégé dans la liste fermée. Un libellé plus court ou davantage de largeur serait une amélioration possible ; aucune correction n’est appliquée ici.
 - La partie reste en mémoire et se perd à la fermeture ou au rechargement. Le secret côté client peut être inspecté techniquement. Les tests ne prouvent pas l’absence de tout défaut.
-- **Remise J2, 18 décembre 2026 au soir :** préparer le tag `final`, vérifier que Pages correspond à cette version, déposer sur Cyberlearn `jalon2_fleury.docx` avec les liens du dépôt et du jeu et le tag `final`, puis la capsule individuelle de 4 à 5 minutes séparément. Document J2, vidéo et dépôt effectif non vérifiés ici ; horaires et emplacement à confirmer sur Cyberlearn. La vidéo reste hors GitHub public.
+- **Remise J2, 18 décembre 2026 au soir :** le tag `final` est créé sur `8911659` ; vérifier que Pages correspond à cette version, déposer sur Cyberlearn `jalon2_fleury.docx` avec les liens du dépôt et du jeu et le tag `final`, puis la capsule individuelle de 4 à 5 minutes séparément. Document J2, vidéo et dépôt effectif non vérifiés ici ; horaires et emplacement à confirmer sur Cyberlearn. La vidéo reste hors GitHub public.
