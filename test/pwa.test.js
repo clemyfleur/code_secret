@@ -124,7 +124,9 @@ test('précache cohérent et versionné : tous les fichiers existent et le moteu
   assert.ok(workerSource.includes(`const VERSION = '${APP_VERSION}'`));
   const w = await worker();
   await w.lifecycle('install');
-  const store = w.stores.get(`code-secret:/code_secret/:${APP_VERSION}`);
+  const names = [...w.stores.keys()].filter((name) => name.startsWith(`code-secret:/code_secret/:${APP_VERSION}`));
+  assert.equal(names.length, 1);
+  const store = w.stores.get(names[0]);
   assert.ok(store.size >= 10);
   const html = await store.get(`${base}index.html`).text();
   for (const url of [...html.matchAll(/(?:href|src)="(\.\/[^"#]+)"/g)].map((match) => new URL(match[1], base).href)) {
@@ -141,7 +143,8 @@ test('hors ligne simulé : accueil, paramètres et fichiers du jeu répondent sa
     assert.equal(response.status, 200);
     assert.match(await response.text(), /id="guess-form"/);
   }
-  for (const url of w.stores.get(`code-secret:/code_secret/:${APP_VERSION}`).keys()) {
+  const name = [...w.stores.keys()].find((key) => key.startsWith(`code-secret:/code_secret/:${APP_VERSION}`));
+  for (const url of w.stores.get(name).keys()) {
     assert.equal((await w.request(url, 'same-origin')).status, 200);
   }
   assert.equal(w.networkCalls(), 0);

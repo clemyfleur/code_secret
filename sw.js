@@ -2,7 +2,8 @@
 const VERSION = '0.2.4';
 const ROOT = new URL('./', self.location.href);
 const PREFIX = `code-secret:${ROOT.pathname}:`;
-const CACHE = `${PREFIX}${VERSION}`;
+// Révision du titre, sans changement des règles ni de la version du moteur.
+const CACHE = `${PREFIX}${VERSION}-titre-20261212`;
 const SHELL = [
   './update.html', './src/update.js?v=0.2.4',
   './index.html', './src/styles.css?v=0.2.4', './dist/app.js?v=0.2.4',

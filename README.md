@@ -88,7 +88,7 @@ Versions, environnement et date d’exécution de cette comparaison non précis�
 
 ## Limites et préparation de la remise
 
-- **Téléphone physique : à effectuer.** Sur une nouvelle partie publiée, choisir trois couleurs et valider : attendu, refus explicite, 0 essai, historique vide. Compléter puis valider : attendu, 1 essai et 1 ligne. Vérifier toucher, lisibilité et accès aux commandes ; noter ici le modèle, système, navigateur, date, version et résultats observés. Les largeurs émulées ne remplacent pas cet essai.
+- **Téléphone physique : essai manuel le 12 décembre 2026 sur Samsung Galaxy S23, avec Firefox, jeu v0.2.4.** Résultat rapporté par l’utilisatrice : « tout fonctionne bien ». Ce retour est distinct des tests de Codex et des largeurs mobiles émulées. Le système et sa version, la version de Firefox, l’URL et le commit testé ne sont pas précisés. Le refus d’une proposition incomplète sans essai ni ligne supplémentaire, puis la validation d’une proposition complète avec 1 essai et 1 ligne, restent à confirmer séparément : le retour général ne permet pas d’attester ces deux scénarios en détail.
 - **Couverture limitée :** autres navigateurs, lecteur d’écran, installation réelle, scan physique du QR et mode avion restent non vérifiés ici. Le cache disponible ne prouve pas à lui seul une réouverture sans réseau sur téléphone.
 - **Observation à 320 px :** « Choisir… » est abrégé dans la liste fermée. Un libellé plus court ou davantage de largeur serait une amélioration possible ; aucune correction n’est appliquée ici.
 - La partie reste en mémoire et se perd à la fermeture ou au rechargement. Le secret côté client peut être inspecté techniquement. Les tests ne prouvent pas l’absence de tout défaut.

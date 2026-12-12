@@ -59,7 +59,9 @@ button.addEventListener('click', async () => {
       const names = (await caches.keys()).filter((name) => name.startsWith(prefix));
       assert(names.length > 0, 'Cache absent');
       const version = node('version').textContent.replace(/^v/, '');
-      const cache = await caches.open(`${prefix}${version}`);
+      const currentNames = names.filter((name) => name === `${prefix}${version}` || name.startsWith(`${prefix}${version}-`));
+      assert(currentNames.length === 1, 'Cache de cette version absent ou ambigu : ouvrir ../update.html');
+      const cache = await caches.open(currentNames[0]);
       for (const file of ['index.html', `dist/app.js?v=${version}`, `src/pwa.js?v=${version}`, `src/styles.css?v=${version}`, 'manifest.webmanifest', 'assets/qr-code-secret.png']) {
         const response = await cache.match(new URL(file, registration.scope).href);
         assert(response?.ok, `Ressource absente : ${file}`);
