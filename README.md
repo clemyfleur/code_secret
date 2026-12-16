@@ -1,55 +1,37 @@
 # Code secret en couleurs · v0.2.4
 
-Jeu solo inspiré du Mastermind : retrouvez quatre couleurs en dix essais. Le jeu et son API partagent la même partie. Application statique en français, sans compte ni serveur applicatif.
+Jeu solo inspiré du Mastermind, en français, sans compte ni serveur applicatif.
+[Jouer](https://clemyfleur.github.io/code_secret/) · [Dépôt](https://github.com/clemyfleur/code_secret) · [Journal des preuves](JOURNAL.md) · [Consignes de travail](AGENTS.md)
 
-- [Jouer sur GitHub Pages](https://clemyfleur.github.io/code_secret/)
-- [Dépôt GitHub](https://github.com/clemyfleur/code_secret) · [Version finale](https://github.com/clemyfleur/code_secret/releases/tag/final) · [Version jalon-2](https://github.com/clemyfleur/code_secret/releases/tag/jalon-2)
-- [Journal détaillé des essais, décisions et corrections](JOURNAL.md) · [Consignes de travail](AGENTS.md)
+## Version de référence
 
-## Version et règles
+Synthèse du **16 décembre 2026**. Jeu **v0.2.4**, API **0.2**.
+Le tag [`final`](https://github.com/clemyfleur/code_secret/releases/tag/final) pointe vers [`52dd6a9`](https://github.com/clemyfleur/code_secret/commit/52dd6a931313a7f0ce39db680b850e36009ea1ef) : retour smartphone, titre corrigé et cache PWA révisé.
+L’ancienne cible `8911659` est conservée sous [`final-avant-smartphone-20261212`](https://github.com/clemyfleur/code_secret/releases/tag/final-avant-smartphone-20261212).
+`jalon-1`, `jalon-2` et leurs [sauvegardes](https://github.com/clemyfleur/code_secret/tags) sont conservés. Pages suit `main` ; les actualisations documentaires postérieures ne sont pas incluses dans le tag figé.
 
-Synthèse actualisée le **16 décembre 2026**. Version affichée : **v0.2.4** ; contrat API : **0.2**.
+## Comment jouer
 
-| Repère | Commit | Contenu |
-| --- | --- | --- |
-| [`final`](https://github.com/clemyfleur/code_secret/releases/tag/final) | `52dd6a931313a7f0ce39db680b850e36009ea1ef` | v0.2.4, retour smartphone, titre corrigé et cache PWA révisé |
-| `final-avant-smartphone-20261212` | `8911659f710bb7d25adf03b55e6d9dd91b03da44` | Sauvegarde de la cible précédente de `final` |
-| `jalon-2` | `7435c110d3e70ea8d550a88f28989c357ae9e979` | v0.2.4, correction PWA et bilan des 54 parcours Playwright |
-| `jalon-2-avant-playwright-20261209` | `f5acdbb88ae2002541b6ca03b85b638d51d62d54` | Sauvegarde avant le bilan Playwright |
-| `jalon-1` | `99d8ad6f6a9b5f00f7b6a84e17690cdddf807c4a` | Première remise conservée |
+1. Choisir quatre couleurs ordonnées parmi **rouge, bleu, vert, jaune, orange et violet** ; les répétitions sont autorisées.
+2. Valider : une proposition complète consomme un essai et rejoint l’historique avec ses indices.
+3. Une couleur « bien placée » est à la bonne position ; une couleur « mal placée » est présente ailleurs. Chaque occurrence compte une seule fois.
+4. Une proposition incomplète est refusée avec une explication, sans essai ni ligne supplémentaire.
+5. Trouver les quatre positions donne la victoire, même au dixième essai ; sinon dix essais donnent la défaite.
+6. Après la fin, les propositions sont bloquées. « Nouvelle partie » remet compteur, historique, choix, messages et solution à zéro.
 
-Le tag de remise **[`final`](https://github.com/clemyfleur/code_secret/releases/tag/final)** pointe vers le commit [`52dd6a9`](https://github.com/clemyfleur/code_secret/commit/52dd6a931313a7f0ce39db680b850e36009ea1ef), après son déplacement confirmé le 12 décembre 2026. Sa cible précédente `8911659` est conservée sous [`final-avant-smartphone-20261212`](https://github.com/clemyfleur/code_secret/releases/tag/final-avant-smartphone-20261212). Les [autres sauvegardes](https://github.com/clemyfleur/code_secret/tags), `jalon-1` et `jalon-2` sont conservés. Cette actualisation documentaire est publiée ensuite sur `main`, sans déplacer les tags ; elle n’est donc pas incluse dans `final`. GitHub Pages suit `main`.
+Le secret est aléatoire et reste fixe pendant la partie. Les listes permettent d’effacer un choix ; les touches **1 à 6** suivent la palette et ciblent la case au focus.
+Après défaite, « Voir le code » révèle la solution uniquement sur demande : c’est une personnalisation.
+Sources : `tp2_mastermind.pdf`, édition 2.1, règles `code-couleurs-1.0`, et contrat « API commune de test — Code secret en couleurs » **0.2**, fournis en cours.
 
-Le secret est aléatoire, fixe pendant la partie, et contient quatre couleurs parmi **rouge, bleu, vert, jaune, orange, violet**, avec répétitions possibles. Une proposition valide consomme un essai. Les positions exactes sont comptées avant les couleurs restantes : aucune occurrence ne compte deux fois. Une saisie incomplète est refusée avec une explication, sans essai ni ligne supplémentaire. Quatre bonnes positions donnent la victoire, même au dixième essai ; sinon dix propositions valides donnent la défaite. La fin désactive les propositions ; « Nouvelle partie » remet le jeu à zéro.
+## Choix fait avec Codex
 
-Les couleurs ont aussi un nom. Chaque liste permet d’effacer un choix ; les raccourcis **1 à 6** suivent la palette et ciblent la case au focus. Après défaite, « Voir le code » révèle la solution seulement sur choix explicite : cette personnalisation ne modifie pas le contrat API.
+Codex a proposé de séparer les règles du rendu et d’utiliser une seule instance de partie pour le jeu et l’API. Cette organisation a été retenue pour éviter des résultats différents entre les deux et centraliser les corrections.
+Codex a réalisé l’implémentation et les contrôles disponibles ; l’utilisatrice a précisé les comportements, notamment le secret aléatoire et la révélation volontaire après défaite.
 
-Sources : `tp2_mastermind.pdf` (édition 2.1, règles `code-couleurs-1.0`) et contrat « API commune de test — Code secret en couleurs » 0.2, fournis en cours et non publiés dans ce dépôt.
+## Rejouer un test et reprendre le projet
 
-## Utiliser et reprendre le projet
-
-Pour jouer, ouvrir l’URL publique. Le [guide d’installation et son QR code](https://clemyfleur.github.io/code_secret/#installer) expliquent l’ajout à l’écran d’accueil. En cas d’ancienne version persistante, ouvrir [Mettre à jour le jeu](https://clemyfleur.github.io/code_secret/update.html) : l’activation est volontaire et le retour au jeu démarre une nouvelle partie. Le cache prépare le jeu hors connexion après une ouverture en ligne ; la progression n’est pas sauvegardée. Les procédures détaillées d’installation et d’essai hors connexion sont conservées dans le [journal](JOURNAL.md).
-
-Avec **Node.js 22 ou plus récent**, depuis la racine du projet, sans installation de dépendances :
-
-```sh
-node scripts/serve.js
-```
-
-Ouvrir `http://127.0.0.1:4173/` ; arrêter avec Ctrl+C. Pour vérifier les sources :
-
-```sh
-node --test test/game.test.js test/pwa.test.js
-node scripts/build.js --check
-```
-
-Après modification de `src/game.js` ou `src/app.js`, exécuter `node scripts/build.js` et livrer aussi `dist/app.js`. Les bancs locaux sont `http://127.0.0.1:4173/test/browser.html` et `http://127.0.0.1:4173/test/pwa.html`. L’ouverture directe de `index.html` utilise le bundle ; la PWA exige HTTP local ou HTTPS public.
-
-Organisation : `src/game.js` porte les règles et l’état ; `src/app.js` l’interface ; `src/styles.css` le rendu ; `dist/app.js` est généré. `src/pwa.js`, `sw.js`, `manifest.webmanifest`, `assets/` et `update.html` concernent la PWA. Les tests sont dans `test/`. Le morpion d’origine est conservé dans `examples/morpion/`.
-
-## API et résultats vérifiés
-
-Ouvrir [le mode test](https://clemyfleur.github.io/code_secret/?test=1) : `window.codeSecretTest.version` vaut `"0.2"`, la partie est initialement `not-started`. Hors de ce mode, l’objet n’est pas exposé. Les getters `getConfig()` et `getState()` sont synchrones ; attendre `startGame()` et `submitGuess()`. Exemple dans la console :
+Ouvrir [`?test=1`](https://clemyfleur.github.io/code_secret/?test=1) : `window.codeSecretTest.version` vaut `"0.2"` et l’état initial est `not-started`. L’API n’est pas exposée en mode normal.
+Dans la console, préparer puis jouer le premier exemple du tableau :
 
 ```js
 const api = window.codeSecretTest;
@@ -58,39 +40,57 @@ await api.submitGuess(["rouge", "bleu", "rouge", "vert"]);
 api.getState();
 ```
 
-Attendu et déjà observé : **2 bien placées, 2 mal placées, 1 essai**, même proposition et mêmes indices à l’écran. Une saisie suivante dans l’interface apparaît dans le même historique relu par `getState()`. Le secret n’est jamais renvoyé dans l’état API. Le cas guidé visible dans les règles est un exemple séparé, sans effet sur la partie.
+`getConfig()` et `getState()` lisent sans modifier ; attendre les opérations `startGame()` et `submitGuess()`. Le secret n’est pas renvoyé dans l’état.
+Pour le second exemple, redémarrer avec le même secret, puis choisir quatre rouges avec les listes et valider.
+Pour reprendre localement, **Node.js 22 ou plus récent**, sans dépendance à installer :
 
-| Vérification déjà exécutée | Version et environnement | Résultat |
-| --- | --- | --- |
-| Moteur/API et PWA, dont activation volontaire | v0.2.4 · Node.js · 2 décembre | **60/60 réussis** |
-| Interface et API partagées, refus, copies et fins de partie | v0.2.4 · banc public, navigateur intégré de Codex · 2 décembre | **33/33 réussis** |
-| Manifeste, icônes, jeu à 375 px, service worker et cache | v0.2.4 · banc PWA public après reprise · 2 décembre | **4/4 réussis** |
-| 18 parcours × 3 formats : 1 440 × 1 000, 375 × 844, 320 × 568 | v0.2.4 · Playwright 1.62.1, Chromium 151.0.7922.34, Windows · 9 décembre | **54/54 réussis**, 0 écart automatisé, 0 parcours bloqué |
+```sh
+node scripts/serve.js
+node --test test/game.test.js test/pwa.test.js
+node scripts/build.js --check
+```
 
-Ces suites sont distinctes et leurs totaux ne sont pas additionnés. Les 54 parcours jouent par les commandes visibles ; seul `startGame` prépare les secrets connus. Ils couvrent neuf scénarios d’indices, saisie incomplète, effacement, clavier, victoire au dixième, défaite avec/sans révélation et redémarrage. Les service workers y sont bloqués pour isoler l’interface : ce ne sont pas de nouveaux tests PWA. Un essai préalable et un parcours supplémentaire avec fenêtre visible ont aussi réussi, hors du total 54.
+Le serveur ouvre `http://127.0.0.1:4173/` ; Ctrl+C l’arrête. Les deux autres commandes se lancent dans un autre terminal.
+`src/game.js` contient les règles et l’état ; `src/app.js` l’interface ; `src/styles.css` le rendu ; `test/` les contrôles. Après modification du moteur ou de l’interface, régénérer `dist/app.js` avec `node scripts/build.js`.
+Les fichiers PWA, les procédures d’installation et de mise à jour, et les autres détails de reprise figurent dans le [journal](JOURNAL.md).
 
-Exemple Playwright `375-indices-6` : secret rouge–rouge–bleu–vert, quatre rouges choisis puis validés ; attendu et obtenu **2 bien placées, 0 mal placée, 1 essai**. Ordre des pastilles, noms et indice vérifiés à l’écran. Le rapport contient **72 captures** ; cinq ont été relues aux trois formats, sans indice recouvert relevé. Rapport HTML, résultats JSON et captures restent locaux, dans le dossier frère `code-secret-testeur/reports/2026-12-09T09-54-14-349Z-chromium-headless/`, non publié dans ce dépôt.
+## Tests déjà réalisés
 
-Les [bancs publics du jeu](https://clemyfleur.github.io/code_secret/test/browser.html) et [de la PWA](https://clemyfleur.github.io/code_secret/test/pwa.html) permettent de rejouer les contrôles intégrés. Les attendus, obtenus, environnements, preuves et limites détaillés sont conservés dans le [journal](JOURNAL.md). Aucun test n’a été relancé pour cette réorganisation.
+| Version, date, environnement | État de départ et action | Résultat attendu | Résultat obtenu |
+| --- | --- | --- | --- |
+| v0.2.4, 2 décembre 2026, banc public API/interface | Secret rouge–rouge–bleu–vert, 0 essai ; envoyer rouge–bleu–rouge–vert par l’API | 2 bien placées, 2 mal placées, 1 essai et 1 ligne identique à l’écran | Conforme ; mêmes proposition et indices dans l’interface et l’état API |
+| v0.2.4, 9 décembre 2026, Playwright/Chromium à 375 px, cas `375-indices-6` | Même secret, nouvelle partie ; choisir quatre rouges dans les listes et valider | 2 bien placées, 0 mal placée, 1 essai, quatre rouges dans l’historique | Conforme ; ordre, noms des couleurs et indice vérifiés à l’écran |
+| v0.2.4, 9 décembre 2026, parcours Playwright aux trois formats | Nouvelle partie ; choisir seulement trois couleurs, valider, puis compléter et valider | Refus explicite, 0 essai et historique vide ; puis 1 essai et 1 ligne | Conforme dans les parcours de saisie incomplète puis correction |
 
-## Choix avec Codex et correction expliquée
+Bilan des suites distinctes : **60/60 tests Node**, **33/33 contrôles publics jeu/API** et **4/4 contrôles PWA** le 2 décembre ; **54/54 parcours Playwright**, sans écart automatisé ni blocage, le 9 décembre, en v0.2.4.
+Playwright 1.62.1 et Chromium 151.0.7922.34 sous Windows : 18 parcours dans chacun des formats 1 440 × 1 000, 375 × 844 et 320 × 568. Les petits écrans sont émulés.
+Les 54 parcours couvrent indices, répétitions, refus, effacement, clavier, victoire au dixième, défaite, révélation et redémarrage ; ils bloquent les service workers et ne testent pas la PWA.
+Le rapport compte 72 captures, dont cinq relues. Rapports et captures restent locaux, dans `../code-secret-testeur/reports/2026-12-09T09-54-14-349Z-chromium-headless/`, hors du dépôt.
+[Banc public jeu/API](https://clemyfleur.github.io/code_secret/test/browser.html) · [Banc public PWA](https://clemyfleur.github.io/code_secret/test/pwa.html) · [Comptes rendus et preuves](JOURNAL.md).
+Ces résultats historiques ne signifient pas que toutes les suites ont été rejouées sur le dernier commit. Aucun nouveau test n’est exécuté pour cette révision du README.
 
-Choix retenus : HTML/CSS/JavaScript natifs, règles séparées du rendu et une seule instance de partie pour l’interface et l’API. Codex a examiné l’existant, proposé cette organisation, implémenté les fonctions et exécuté les vérifications disponibles. Les demandes de l’utilisatrice ont notamment conduit au retour au secret aléatoire, à la révélation volontaire après défaite et aux raccourcis ciblant le focus. Le journal conserve les étapes et justifications.
+## Correction : expliquer une saisie incomplète
 
-Correction PWA : avant intervention, une session restait en **v0.2.0** malgré les fermetures d’onglets ; le banc obtenait **3/4 réussites**, avec « État hors ligne absent ». La page de reprise rend l’activation accessible par choix explicite et le banc exige la version cible. Après clic dans cette même session, l’accueil affiche **v0.2.4** et les **4/4 contrôles PWA réussissent**. Aucun rechargement automatique des autres parties ouvertes ; la raison précise du maintien de l’ancien contrôleur n’a pas été établie. Les preuves avant/après sont dans le journal.
+Même essai avant/après, le **18 novembre 2026**, dans le navigateur intégré de Codex : nouvelle partie à 0 essai, choisir seulement rouge en première position et valider.
+Attendu : demander exactement quatre couleurs, conserver 0 essai et l’historique vide.
 
-## Retour sur le jeu d’une camarade
+| Version | Résultat obtenu pour ce même essai |
+| --- | --- |
+| Avant, v0.1.3 | Refus sans essai ni historique, mais message « Utilisez uniquement rouge, bleu, vert, jaune, orange ou violet, en minuscules. » : il n’explique pas les cases manquantes. |
+| Après, v0.1.4 | Message « Choisissez exactement quatre couleurs. », compteur à 0 et historique vide ; confirmé directement avec les listes et le bouton. |
 
-Compte rendu transmis par l’utilisatrice le 2 décembre 2026 :
+La correction retire les choix vides avant l’envoi au moteur : il détecte une longueur incomplète au lieu d’une couleur interdite. L’ordre des propositions complètes et les priorités de l’API sont conservés.
+Les contrôles avant/après et la correction PWA sont conservés dans le [journal](JOURNAL.md).
 
-> J’ai comparé mon jeu à celui de Mathilde. Les 56 cas lancés sur mon jeu ont réussi. Chez Mathilde, les 12 scénarios de calcul des indices ont donné les résultats attendus à l’écran, y compris avec des répétitions. Une proposition incomplète ne consomme pas d’essai, mais le message « Couleur non autorisée » ne dit pas qu’il manque des couleurs. J’ai aussi constaté que le code secret est affiché après une défaite. Huit séries restent à lancer dès que le point d’entrée `window.codeSecretTest` sera disponible.
+## Smartphone et jeu d’une camarade
 
-Versions, environnement et date d’exécution de cette comparaison non précisés ; ces résultats rapportés sont distincts des essais de Codex.
+**Essai manuel sur Samsung Galaxy S23, Firefox, le 12 décembre 2026, jeu v0.2.4.** L’utilisatrice rapporte : « tout fonctionne bien ». Le système, la version de Firefox, l’URL, le commit et les actions détaillées ne sont pas précisés ; le refus d’une saisie incomplète puis la validation complète sur ce téléphone restent à confirmer individuellement.
+**Jeu de Mathilde, retour transmis le 2 décembre :** 12 scénarios d’indices donnent les résultats attendus à l’écran, répétitions comprises. Une proposition incomplète ne consomme pas d’essai, mais « Couleur non autorisée » n’explique pas les couleurs manquantes. Le code est révélé après défaite ; huit séries restent à lancer lorsque `window.codeSecretTest` sera disponible.
+La version, l’environnement et la date d’exécution de cet essai chez Mathilde ne sont pas précisés. Le compte rendu original et les anciens bilans sont dans le [journal](JOURNAL.md).
 
-## Limites et préparation de la remise
+## Limites et remise
 
-- **Téléphone physique : essai manuel le 12 décembre 2026 sur Samsung Galaxy S23, avec Firefox, jeu v0.2.4.** Résultat rapporté par l’utilisatrice : « tout fonctionne bien ». Ce retour est distinct des tests de Codex et des largeurs mobiles émulées. Le système et sa version, la version de Firefox, l’URL et le commit testé ne sont pas précisés. Le refus d’une proposition incomplète sans essai ni ligne supplémentaire, puis la validation d’une proposition complète avec 1 essai et 1 ligne, restent à confirmer séparément : le retour général ne permet pas d’attester ces deux scénarios en détail.
-- **Couverture limitée :** autres navigateurs, lecteur d’écran, installation réelle, scan physique du QR et mode avion restent non vérifiés ici. Le cache disponible ne prouve pas à lui seul une réouverture sans réseau sur téléphone.
-- **Observation à 320 px :** « Choisir… » est abrégé dans la liste fermée. Un libellé plus court ou davantage de largeur serait une amélioration possible ; aucune correction n’est appliquée ici.
-- La partie reste en mémoire et se perd à la fermeture ou au rechargement. Le secret côté client peut être inspecté techniquement. Les tests ne prouvent pas l’absence de tout défaut.
-- **Remise J2, 18 décembre 2026 au soir :** le tag `final` pointe vers `52dd6a9` ; vérifier que Pages correspond à cette version, déposer sur Cyberlearn `jalon2_fleury.docx` avec les liens du dépôt et du jeu et le tag `final`, puis la capsule individuelle de 4 à 5 minutes séparément. Document J2, vidéo et dépôt effectif non vérifiés ici ; horaires et emplacement à confirmer sur Cyberlearn. La vidéo reste hors GitHub public.
+La partie n’est pas sauvegardée au rechargement. Le secret côté client est inspectable ; les tests ne prouvent pas l’absence de tout défaut.
+Lecteur d’écran, autres navigateurs automatisés, installation réelle, scan physique du QR et mode avion restent non vérifiés. À 320 px, « Choisir… » est abrégé dans la liste fermée.
+Le [guide et le QR](https://clemyfleur.github.io/code_secret/#installer) expliquent l’installation ; en cas d’ancien cache, utiliser [Mettre à jour le jeu](https://clemyfleur.github.io/code_secret/update.html), qui démarre une nouvelle partie après activation volontaire.
+Remise J2 prévue le **18 décembre 2026 au soir** : document `jalon2_fleury.docx` et capsule individuelle de 4 à 5 minutes séparément sur Cyberlearn ; horaires et emplacement à confirmer. La vidéo reste hors GitHub public.
